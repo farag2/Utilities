@@ -61,6 +61,12 @@ PermitRootLogin no
 PasswordAuthentication no
 # Enabled SSH key authentication
 PubkeyAuthentication yes
+# Disable X11 forwarding (enabled in Ubuntu's main sshd_config)
+X11Forwarding no
+# Optional: listen only on one IP to free port 443 on another IP for Xray
+#ListenAddress <IP address>
+# Check effective values
+sudo sshd -T | grep -Ei '^(port|listenaddress|permitrootlogin|passwordauthentication|pubkeyauthentication|x11forwarding) '
 # Check syntax and effective values before restart
 sudo sshd -t && sudo systemctl reload ssh
 # Port or ListenAddress changed (socket activation: ssh.socket listens on the port)
@@ -82,6 +88,8 @@ sudo nano /etc/systemd/resolved.conf.d/99-custom.conf
 DNS=
 DNS=1.1.1.1#cloudflare-dns.com 8.8.8.8#dns.google 9.9.9.9#dns.quad9.net
 DNSOverTLS=yes
+# Route all queries to the DNS servers above, not to the DNS from DHCP
+Domains=~.
 ###
 sudo systemctl restart systemd-resolved
 resolvectl status
@@ -100,12 +108,43 @@ sudo ufw --force enable
 sudo ufw status verbose
 ss -ntpl
 
+# fail2ban: ban SSH brute force
+sudo apt install fail2ban -y
+sudo nano /etc/fail2ban/jail.d/sshd.local
+###
+[sshd]
+enabled = true
+backend = systemd
+port = <ssh_port>
+###
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status sshd
+
+# Limit logs
+# journald takes up to 10% of the disk by default (~4 GB on a 40 GB disk)
+sudo mkdir -p /etc/systemd/journald.conf.d
+sudo nano /etc/systemd/journald.conf.d/99-custom.conf
+###
+[Journal]
+SystemMaxUse=500M
+MaxRetentionSec=1month
+###
+sudo systemctl restart systemd-journald
+sudo journalctl --vacuum-size=500M
+journalctl --disk-usage
+# Find what floods /var/log/syslog
+sudo du -sh /var/log/* | sort -rh | head
+sudo awk '{print $3}' /var/log/syslog | sort | uniq -c | sort -rn | head
+
+# Disable services not needed on a VPS
+sudo systemctl disable --now ModemManager udisks2
+
 # Edit crons
 # See https://github.com/farag2/Utilities/blob/master/Linux/weekly-upgrade.sh
-# sudo crontab -e
+# The script runs apt, so it must be in root's crontab
+sudo crontab -e
 # Weekly update
 0 0 * * 7 /usr/local/sbin/weekly-upgrade.sh
-sudo crontab -u $USER -e
 # List cron jobs
 sudo crontab -u <user> -l
 sudo crontab -l
@@ -175,12 +214,13 @@ put "D:\folder\1.txt" /home/<username>
 
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
-chmod 600 ~/.ssh/authorized_keys
 
 # Generate SSH keys and save them to "$env:USERPROFILE\.ssh"
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -t ed25519 -f "$env:USERPROFILE\.ssh\<name>" -C "<name>"
 # Copy ONLY the public key (.pub) to the server
 & "$env:SystemRoot\System32\OpenSSH\scp.exe" -P <port> "$env:USERPROFILE\.ssh\<friendlyname>.pub" user@ip_address:~/.ssh/authorized_keys
+# scp creates authorized_keys with 664, so set permissions AFTER copying
+chmod 600 ~/.ssh/authorized_keys
 # List folders on server
 ls -la ~/.ssh
 

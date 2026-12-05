@@ -1,6 +1,8 @@
 [general]
 use_middle_proxy = false
 fast_mode = true
+# debug|verbose|normal|silent. "normal" writes ~300k INFO lines a day to the journal; "silent" keeps warnings and errors
+log_level = "silent"
 
 [general.modes]
 classic = false

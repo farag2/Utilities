@@ -1,9 +1,10 @@
 #!/bin/bash
 # Weekly full system upgrade with reboot.
-# Install: /usr/local/sbin/weekly-upgrade.sh (chmod 755), run from root crontab.
+# Install: /usr/local/sbin/weekly-upgrade.sh (chmod 755), run from root crontab (sudo crontab -e).
+# Geo databases are updated only if 3x-ui is installed (GEO_DIR exists), so the same script works on a telemt server.
 
 # Upload file using Windows
-# & "$env:SystemRoot\System32\OpenSSH\scp.exe" -P 6601 "D:\Downloads\weekly-upgrade.sh" sanctuary@208.115.251.106:~/
+# & "$env:SystemRoot\System32\OpenSSH\scp.exe" -P <port> "D:\Downloads\weekly-upgrade.sh" <user>@<ip_address>:~/
 
 # Move file to /usr/local/sbin from Linux
 # sed -i 's/\r$//' ~/weekly-upgrade.sh
@@ -63,10 +64,14 @@ run apt-get "${APT_OPTS[@]}" "${DPKG_OPTS[@]}" full-upgrade -y
 run apt-get "${APT_OPTS[@]}" autoremove -y
 run apt-get "${APT_OPTS[@]}" autoclean -y
 
-update_geo geoip.dat     "$LOYALSOLDIER/geoip.dat"
-update_geo geosite.dat   "$LOYALSOLDIER/geosite.dat"
-update_geo geoip_RU.dat  "$RUNETFREEDOM/geoip.dat"
-update_geo geosite_RU.dat "$RUNETFREEDOM/geosite.dat"
+# Skip on servers without 3x-ui (e.g. telemt), otherwise every run logs 4 false failures
+if [ -d "$GEO_DIR" ]
+then
+    update_geo geoip.dat      "$LOYALSOLDIER/geoip.dat"
+    update_geo geosite.dat    "$LOYALSOLDIER/geosite.dat"
+    update_geo geoip_RU.dat   "$RUNETFREEDOM/geoip.dat"
+    update_geo geosite_RU.dat "$RUNETFREEDOM/geosite.dat"
+fi
 
 echo "$(date): Success" >> "$LOG"
 systemctl reboot

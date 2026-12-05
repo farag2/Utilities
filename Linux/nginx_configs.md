@@ -24,6 +24,7 @@ server {
 
 ```
 # latest nginx
+# telemt forwards non-Telegram clients here, so hide the nginx version (server_tokens off in nginx.conf, see nginx.sh)
 
 server {
     listen      80;
@@ -63,12 +64,14 @@ map $host $redirect_target {
     <domain> URL;
 }
 
+# Case-insensitive (~*). Do not add browsers (Firefox, Chrome): anyone with the link could open the subscription
 map $http_user_agent $sub_client_ok {
     default        0;
-    ~Throne        1;
-    ~v2rayNG       1;
-    ~TeapodStream  1;
-    ~Exclave       1;
+    ~*Throne       1;
+    ~*v2rayNG      1;
+    ~*TeapodStream 1;
+    ~*Exclave      1;
+    ~*Streisand    1;
 }
 
 server {
@@ -124,15 +127,29 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
     }
+
+    # JSON subscription
+    location /<secret link name subscriptions>-json/ {
+        if ($sub_client_ok = 0) {
+            return 404;
+        }
+        proxy_pass https://127.0.0.1:<sub port>;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
 }
 ```
+
+Use long random names for the panel and subscription paths (`openssl rand -hex 12`), not words that are easy to guess.
 
 ## 3X-UI panel listen IP
 ## 3X-UI subscriptions listen IP
 127.0.0.1
 
 ## 3X-UI Reverse Proxy URI
-<domain/<secret panel URL>/
+<domain>/<secret panel URL>/
 
 ## Subscription Service
 ## JSON subscription
@@ -145,11 +162,11 @@ On
 <sub port>
 
 ## JSON URI Path
-/<panel port>-json/
+/<secret link name subscriptions>-json/
 
 ## Xray JSON User-Agent regex
 # Filter adding sub in VPN clients by user agents
-`(?i)^(v2rayNG|TeapodStream|Exclave)/`
+`(?i)^(v2rayNG|TeapodStream|Exclave|Streisand|Throne)/`
 
 ## JSON subscription routing profile
 
