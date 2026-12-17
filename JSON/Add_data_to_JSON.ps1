@@ -18,5 +18,5 @@ $AddToJSON = @"
 ]
 "@ | ConvertFrom-JSON
 
-$JSON = $JSON += $AddToJSON
+$JSON += $AddToJSON
 $JSON | ConvertTo-Json -Depth 32 | Set-Content -Path D:\file.json -Force -Encoding UTF8

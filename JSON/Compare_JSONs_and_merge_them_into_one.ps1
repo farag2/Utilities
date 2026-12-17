@@ -2,13 +2,13 @@
 Remove-TypeData System.Array -ErrorAction Ignore
 
 $Parameters = @{
-	Uri             = "https://raw.githubusercontent.com/Sophia-Community/SophiApp/master/SophiApp/SophiApp/Resources/UIData.json"
+	Uri             = "https://raw.githubusercontent.com/Sophia-Community/SophiApp/d9629d4dfdb0600bdf3a2289dbb0b0775d9528c1/SophiApp/SophiApp/Resources/UIData.json"
 	UseBasicParsing = $true
 }
 $Full = Invoke-RestMethod @Parameters
 
 $Parameters = @{
-	Uri             = "https://raw.githubusercontent.com/Sophia-Community/SophiApp/master/SophiApp/SophiApp/Localizations/UIData_TR.json"
+	Uri             = "https://raw.githubusercontent.com/Sophia-Community/SophiApp/d9629d4dfdb0600bdf3a2289dbb0b0775d9528c1/SophiApp/SophiApp/Localizations/UIData_TR.json"
 	UseBasicParsing = $true
 }
 $Translation = Invoke-RestMethod @Parameters
@@ -35,7 +35,5 @@ $Full | ForEach-Object -Process {
 	}
 }
 
-ConvertTo-Json -InputObject $Full -Depth 4 | ForEach-Object -Process {$_.Replace("\u0027", "'")} | Set-Content -Path "D:\3.json" -Encoding UTF8 -Force
-
-# Re-save in the UTF-8 without BOM encoding due to JSON must not has the BOM: https://datatracker.ietf.org/doc/html/rfc8259#section-8.1
-Set-Content -Value (New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false).GetBytes($(Get-Content -Path "D:\3.json" -Raw)) -Encoding Byte -Path "D:\3.json" -Force
+# JSON must not have the BOM: https://datatracker.ietf.org/doc/html/rfc8259#section-8.1. WriteAllText saves in UTF-8 without BOM both in PowerShell 5.1 and 7
+[System.IO.File]::WriteAllText("D:\3.json", (ConvertTo-Json -InputObject $Full -Depth 4).Replace("\u0027", "'"))

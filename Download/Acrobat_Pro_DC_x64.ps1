@@ -23,7 +23,10 @@ $Parameters = @{
 Invoke-WebRequest @Parameters
 
 # Extract archive
-& "$env:SystemRoot\System32\tar.exe" -xvf "$DownloadsFolder\Acrobat_DC_Web_x64_WWMUI.zip" -C $DownloadsFolder --exclude "WindowsInstaller-KB893803-v2-x86.exe" --exclude "VCRT_x64"
+# tar.exe cannot open an archive if its path contains characters outside the system code page (e.g. a Cyrillic username), so we use relative paths
+Push-Location -Path $DownloadsFolder
+& "$env:SystemRoot\System32\tar.exe" -xvf Acrobat_DC_Web_x64_WWMUI.zip --exclude "WindowsInstaller-KB893803-v2-x86.exe" --exclude "VCRT_x64"
+Pop-Location
 
 # Get the latest Adobe Acrobat Pro DC patch version (lang=mui)
 # Blocked for Russia

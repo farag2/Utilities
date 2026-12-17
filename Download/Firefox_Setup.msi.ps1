@@ -1,7 +1,7 @@
 # Downloading Firefox Setup xx.msi
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-if ($Host.Version.Major -eq 5)
+if ($PSVersionTable.PSVersion.Major -eq 5)
 {
 	# Progress bar can significantly impact cmdlet performance
 	# https://github.com/PowerShell/PowerShell/issues/2138
@@ -37,6 +37,11 @@ if ((Get-WinSystemLocale).Name -in $Languages)
 else
 {
 	$Language = (Get-WinSystemLocale).Parent.Name
+}
+# There is no build for the parent language, e.g. "en" for "en-AU"
+if ($Language -notin $Languages)
+{
+	$Language = "en-US"
 }
 
 $Parameters = @{

@@ -1,8 +1,8 @@
 # uzdoom.exe -iwad ABYSAP.wad -file brutal22test6.pk3 EdayTest001.pk3 EdayMusic001.wad
 
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-if ($Host.Version.Major -eq 5)
+if ($PSVersionTable.PSVersion.Major -eq 5)
 {
 	# Progress bar can significantly impact cmdlet performance
 	# https://github.com/PowerShell/PowerShell/issues/2138
@@ -15,7 +15,7 @@ $Parameters = @{
 	UseBasicParsing = $true
 	Verbose         = $true
 }
-$URL = ((Invoke-RestMethod @Parameters).assets | Where-Object -FilterScript {$_.name -match "windows"}).browser_download_url
+$URL = ((Invoke-RestMethod @Parameters).assets | Where-Object -FilterScript {$_.name -like "Windows-*-x86_64.zip"}).browser_download_url
 
 $DownloadsFolder = Get-ItemPropertyValue -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{374DE290-123F-4565-9164-39C4925E467B}"
 $Parameters = @{
@@ -26,18 +26,20 @@ $Parameters = @{
 }
 Invoke-WebRequest @Parameters
 
-$Parameters = @{
-	Path            = "$DownloadsFolder\UZDoom.zip"
-	DestinationPath = "$DownloadsFolder\UZDoom"
-	Force           = $true
-	Verbose         = $true
+if (-not (Test-Path -Path "$DownloadsFolder\UZDoom"))
+{
+	New-Item -Path "$DownloadsFolder\UZDoom" -ItemType Directory -Force
 }
-Expand-Archive @Parameters
+
+# tar.exe cannot open an archive if its path contains characters outside the system code page (e.g. a Cyrillic username), so we use relative paths
+Push-Location -Path $DownloadsFolder
+& "$env:SystemRoot\System32\tar.exe" -xvf UZDoom.zip -C UZDoom
+Pop-Location
 
 # https://www.moddb.com/mods/brutal-doom/downloads/brutal-doom-v22-beta-test
 Start-Process -FilePath https://www.moddb.com/mods/brutal-doom/downloads/brutal-doom-v22-beta-test
 
-# https://github.com/farag2/Utilities/tree/master/Download/GZDoom
+# https://github.com/farag2/Utilities/tree/master/Download/UZDoom
 $Parameters = @{
 	Uri             = "https://github.com/farag2/Utilities/raw/refs/heads/master/Download/UZDoom/doom2.wad"
 	OutFile         = "$DownloadsFolder\UZDoom\doom2.wad"

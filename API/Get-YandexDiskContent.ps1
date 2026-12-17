@@ -1,6 +1,6 @@
 <#
 	.PARAMETER Path
-	Path to Yandex Disk folder to rename files
+	Path to Yandex Disk folder to list
 
 	.PARAMETER Token
 	Yandex Disk token
@@ -38,7 +38,7 @@ function Get-YandexDiskContent
 		$Token
 	)
 
-	[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 	# Encode folder path
 	# We need to that only if path has HTML encoded characters. If path is clean, $EncodePath should not be used, and "Uri" property has to use $Path string
@@ -48,14 +48,23 @@ function Get-YandexDiskContent
 		Authorization = "OAuth $Token"
 		Accept        = "application/json"
 	}
-	$Parameters = @{
-		Uri     = "https://cloud-api.yandex.net/v1/disk/resources?path=$EncodePath&sort=name"
-		Headers = $Headers
-		Method  = "Get"
+	# API returns only 20 items by default, so we get the whole list page by page
+	$Items = @()
+	do
+	{
+		$Parameters = @{
+			Uri             = "https://cloud-api.yandex.net/v1/disk/resources?path=$EncodePath&sort=name&limit=1000&offset=$($Items.Count)"
+			Headers         = $Headers
+			Method          = "Get"
+			UseBasicParsing = $true
+		}
+		$Response = Invoke-RestMethod @Parameters
+		$Page     = @($Response._embedded.items)
+		$Items   += $Page
 	}
-	$Response = Invoke-RestMethod @Parameters
+	while (($Page.Count -gt 0) -and ($Items.Count -lt $Response._embedded.total))
 
-	$Response._embedded.items | Where-Object -FilterScript {$_.media_type -eq "image"} | ForEach-Object -Process {
+	$Items | ForEach-Object -Process {
 		$Type = if ($_.type -eq "dir") {"Folder"} else {"File"}
 
 		[PSCustomObject]@{

@@ -96,7 +96,7 @@ else
 # Remove user from the "group" and don't ask for confirmation
 Remove-ADGroupMember -Identity group -Members $userID -Confirm:$false
 
-# Connect home folder: \\\server\users2$\%userID%
+# Connect home folder: \\server\users2$\%userID%
 # Set-ADUser -Identity $userID -HomeDirectory \\server\users2$\$userID -HomeDrive Q
 
 # Do not require user to change password at the first logon
@@ -127,5 +127,5 @@ if ($userID.Length -le 8)
 else
 {
 	Set-ADAccountPassword -Identity $userID -NewPassword (ConvertTo-SecureString -AsPlainText "$userID$userID" -Force) -Reset
-	Write-Warning -Message "Password set `"$userID$userI`""
+	Write-Warning -Message "Password set `"$userID$userID`""
 }

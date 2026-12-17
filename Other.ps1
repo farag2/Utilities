@@ -1,4 +1,4 @@
-# Check for UWP apps updates
+﻿# Check for UWP apps updates
 Get-CimInstance -Namespace root/CIMV2/mdm/dmmap -ClassName MDM_EnterpriseModernAppManagement_AppManagement01 | Invoke-CimMethod -MethodName UpdateScanMethod
 
 # Split the name from the path
@@ -105,7 +105,7 @@ Get-WinEvent -FilterHashtable $Security | Select-Object $Path, $Time, $User, $Pr
 # Enable Event Log
 $Log = Get-LogProperties -Name Application
 $Log.Enabled = $true
-Set-LogProperties -LogDetails $logsource
+Set-LogProperties -LogDetails $Log
 # & wevtutil.exe set-log Application /e
 
 # Expand the window with "Task manager" title but others to minimize
@@ -137,7 +137,7 @@ Get-Process | Where-Object -FilterScript {$_.MainWindowHandle -ne 0} | ForEach-O
 }
 
 # Set a window state
-# https://docs.microsoft.com/ru-ru/windows/win32/api/winuser/nf-winuser-showwindow
+# https://learn.microsoft.com/ru-ru/windows/win32/api/winuser/nf-winuser-showwindow
 function WindowState
 {
 	[CmdletBinding()]
@@ -332,13 +332,13 @@ Get-PhysicalDisk | Get-Disk | ForEach-Object -Process {
 }
 
 # Show all autostarts. Even drivers
-Get-EventLog -LogName System -InstanceId 1073748869 | ForEach-Object {
+Get-WinEvent -FilterHashtable @{LogName = "System"; ProviderName = "Service Control Manager"; Id = 7045} | ForEach-Object -Process {
 	[PSCustomObject]@{
-		Date      = $_.TimeGenerated
-		Name      = $_.ReplacementStrings[0]
-		Path      = $_.ReplacementStrings[1]
-		StartMode = $_.ReplacementStrings[3]
-		User      = $_.ReplacementStrings[4]
+		Date      = $_.TimeCreated
+		Name      = $_.Properties[0].Value
+		Path      = $_.Properties[1].Value
+		StartMode = $_.Properties[3].Value
+		User      = $_.Properties[4].Value
 	}
 }
 
@@ -480,7 +480,7 @@ while ($Prompt -ne "N")
 Get-OSLicenseInfo
 Set-OSLicenseInfo
 Invoke-OSLicense -ActivateOnline
-Invoke-OSLicense -InstallProductKey <key>
+Invoke-OSLicense -InstallProductKey "<key>"
 
 # Get exception name
 $Error.Exception.GetType().FullName
@@ -525,7 +525,7 @@ $a = 0
 Get-ChildItem -Path D:\Sophia-Script-for-Windows\src -File -Recurse | ForEach-Object -Process {
 	$a += ((Get-Content -Path $_.FullName).Count | Measure-Object -Sum).Sum
 }
-Write-Verbose -Message "Total number of lines: $i" -Verbose
+Write-Verbose -Message "Total number of lines: $a" -Verbose
 
 # Error description
 function Convert-Error ([int]$ErrorCode)
@@ -541,7 +541,7 @@ Get-Content -Path D:\file.txt -Force | ForEach-Object -Process {"'$_'"}
 @("1", "2", "3") | Join-String -Property $_ -DoubleQuote -Separator ', '
 
 # Restore every files from Defender quarantine to their origin location
-# https://docs.microsoft.com/en-us/windows/security/threat-protection/microsoft-defender-antivirus/command-line-arguments-microsoft-defender-antivirus
+# https://learn.microsoft.com/en-us/windows/security/threat-protection/microsoft-defender-antivirus/command-line-arguments-microsoft-defender-antivirus
 (Get-MpThreat).Resources.Replace('file:_',"") | ForEach-Object -Process {
 	# Start-Sleep -Seconds 3
 	Start-Process -FilePath "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -ArgumentList @("-Restore -FilePath `"$_`"") -Wait
@@ -568,9 +568,9 @@ $Fruits
 $Fruits = {$Fruits}.Invoke()
 $Fruits.GetType()
 
-$Collection.Add("Melon")
-$Collection.Remove("Apple")
-$Collection
+$Fruits.Add("Melon")
+$Fruits.Remove("Apple")
+$Fruits
 
 # Arrays
 $Fruits = "Apple","Pear","Banana","Orange"
@@ -599,7 +599,7 @@ $Collection.Remove("Apple")
 $Collection
 
 # Disable NTFS compression in all subfolders
-# https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/compact
+# https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/compact
 $Paths = Get-ChildItem -Path D:\Folder -Recurse -Directory -Force
 foreach ($Path in $Paths.FullName)
 {
@@ -633,7 +633,7 @@ start ms-cxh://setaddlocalonly
 
 # Prevent Windows to restart automatically after a system failure
 # The parameter EnableAllvileges allows us to manipulate the properties of this WMI object if the current Powershell host runs as Administrator
-Get-CimInstance -ClassName Win32_OSRecoveryConfiguration | Set-CIMInstance -Arguments @{AutoReboot = $false}
+Get-CimInstance -ClassName Win32_OSRecoveryConfiguration | Set-CimInstance -Property @{AutoReboot = $false}
 
 # Send firmware to HP MFU to upgrade
 copy /b D:\firmware.rfu \\nt_server\MFU
@@ -666,7 +666,7 @@ foreach ($Family in $Distributions.ModernDistributions.PSObject.Properties)
 ffmpeg -i "URL.m3u8" -bsf:a aac_adtstoasc -vcodec copy -c copy -crf 50 D:\video.mkv -y
 
 # Change brightness to 100%
-(Get-WmiObject -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods).WmiSetBrightness(1,100)
+Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{Timeout = [uint32]1; Brightness = [byte]100}
 
 # Update Local Group Policy Editor (gpedit.msc) to make all manually created policy keys in the registry visible in the snap-in
 # https://www.brookspeppin.com/2018/11/04/modify-local-gpo-examples/
@@ -704,9 +704,9 @@ if (-not $Services)
 }
 #
 $Files = @(
-	D:\folder\1.txt,
-	D:\folder\2.txt,
-	D:\folder\3.txt
+	"D:\folder\1.txt",
+	"D:\folder\2.txt",
+	"D:\folder\3.txt"
 )
 if (($Files | Test-Path) -contains $false)
 {
@@ -761,20 +761,18 @@ Get-Content -Path "D:\1.txt" -Encoding UTF8 | ForEach-Object -Process {
 # Remove first X strings in file
 $File = Get-Content -Path D:\1.txt -Encoding UTF8
 $LineNumber = ($File | Select-String -Pattern "Pattern").LineNumber
-$x[($LineNumber-1)..($File.Count)] | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
+$File[($LineNumber-1)..($File.Count)] | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
 
 # Remove string in file
 $hosts = Get-Content -Path D:\1.txt -Encoding UTF8 -Force
-$hosts | ForEach-Object -Process {
-	$hosts = $hosts | Where-Object -FilterScript {$_ -notmatch "text_to_remove"}
-}
-$hosts | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
+$hosts | Where-Object -FilterScript {$_ -notmatch "text_to_remove"} | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
 
 # Add a string to a file in particular line
 $Line = 27
 $String = "text"
 $file = (Get-Content -Path D:\1.txt -Encoding UTF8 -Force) -as [Collections.ArrayList]
-$file.Insert($Line, $String)
+# Insert counts from 0
+$file.Insert($Line - 1, $String)
 $file | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
 
 # Remove string in file by text in it
@@ -843,7 +841,7 @@ Get-ChildItem -Path D:\Downloads\LanguagePack -Recurse -Force -Filter *.mui -Fil
 # https://developer.microsoft.com/en-us/windows/downloads/sdk-archive/
 Get-ChildItem -Path D:\Downloads\LanguagePack -Recurse -Force -Filter *.pri -File | ForEach-Object -Process {
 	Write-Verbose -Message $_.FullName -Verbose
-	& "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.0.22621.0\x64\makepri.exe" dump /if $_.FullName /of "$($_.Directory)\$($_.Name)"
+	& "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.0.22621.0\x64\makepri.exe" dump /if $_.FullName /of "$($_.DirectoryName)\$($_.BaseName).xml"
 }
 
 # Extract strings from a library (.dll) via ResourcesExtract.exe
@@ -913,7 +911,10 @@ Test-Path -Path variable:MyVariable
 %APPDATA%\Microsoft\Windows\Themes\CachedFiles
 
 # Extract archive
-& "$env:SystemRoot\System32\tar.exe" -xvf "$DownloadsFolder\Acrobat_DC_Web_x64_WWMUI.zip" -C $DownloadsFolder --exclude "WindowsInstaller-KB893803-v2-x86.exe" --exclude "VCRT_x64"
+# tar.exe cannot open an archive if its path contains characters outside the system code page (e.g. a Cyrillic username), so we use relative paths
+Push-Location -Path $DownloadsFolder
+& "$env:SystemRoot\System32\tar.exe" -xvf Acrobat_DC_Web_x64_WWMUI.zip --exclude "WindowsInstaller-KB893803-v2-x86.exe" --exclude "VCRT_x64"
+Pop-Location
 #
 function ExtractZIPFolder
 {
@@ -989,8 +990,8 @@ IsEven 5
 # Microsoft Edge local settings file (JSON)
 "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Local State"
 
-# Bitlocker. Get-CimInstance has less properties
-Get-WmiObject -Namespace Root\cimv2\security\MicrosoftVolumeEncryption -ClassName Win32_Encryptablevolume
+# Bitlocker
+Get-BitLockerVolume | Select-Object -Property *
 
 # Get real Windows version
 # https://dennisbabkin.com/blog/?t=how-to-tell-the-real-version-of-windows-your-app-is-running-on
@@ -1020,7 +1021,7 @@ $Parameters = @{
 	Verbose         = $true
 }
 $IPAddress = (Invoke-RestMethod @Parameters).ip
-if (([ipaddress]$IPAddress).Address)
+if (([ipaddress]$IPAddress).AddressFamily -eq "InterNetwork")
 {
 	"IPv4"
 }
@@ -1030,7 +1031,8 @@ else
 }
 
 # Check if a string is a GUID
-[System.Guid]::Parse("2c9eefa9-825a-4a27-bd2a-ad575a2b3d71") -is [guid]
+# Parse() throws an exception if a string is not a GUID
+[System.Guid]::TryParse("2c9eefa9-825a-4a27-bd2a-ad575a2b3d71", [ref][System.Guid]::Empty)
 
 # Checking whether the logged-in user is an admin
 $CurrentUserName = (Get-Process -Id $PID -IncludeUserName).UserName | Split-Path -Leaf
@@ -1052,10 +1054,10 @@ $PSCmdlet
 
 # Publish a chocolatey package
 cd D:\folder_where_package_will_be_created
-choco new <package_name>
-choco pack D:\folder_where_package_will_be_created\<package_name>\sophia.nuspec
-choco install <package_name> --source D:\folder_where_package_will_be_created --force -y
-choco uninstall <package_name> -y
+choco new "<package_name>"
+choco pack "D:\folder_where_package_will_be_created\<package_name>\sophia.nuspec"
+choco install "<package_name>" --source D:\folder_where_package_will_be_created --force -y
+choco uninstall "<package_name>" -y
 
 # Get hashsum of a remote file
 Get-FileHash -InputStream (Invoke-WebRequest -Uri $URL -UseBasicParsing).RawContentStream
@@ -1083,9 +1085,9 @@ $Results = $Searcher.Search("IsHidden = 0")
 ($Results.Updates | Where-Object -FilterScript {$_.Title -match "HP - USB"}).IsHidden = "1"
 
 # WinGet
-winget validate --manifest D:\Downloads\<version>
-winget install --manifest D:\Downloads\<version>
-winget uninstall --manifest D:\Downloads\<version>
+winget validate --manifest "D:\Downloads\<version>"
+winget install --manifest "D:\Downloads\<version>"
+winget uninstall --manifest "D:\Downloads\<version>"
 
 # Open dialog
 Add-Type -AssemblyName System.Windows.Forms
@@ -1107,11 +1109,11 @@ if ($OpenFileDialog.FileName)
 Start-Process -FilePath "intunemanagementextension://syncapp" -Wait
 
 # Markdown variables
-[discord-news-badge]: https://discordapp.com/api/guilds/1006179075263561779/widget.png?style=shield
-[discord-link]: https://discord.gg/sSryhaEv79
-[![Discord][discord-news-badge]][discord-link]
+# [discord-news-badge]: https://discordapp.com/api/guilds/1006179075263561779/widget.png?style=shield
+# [discord-link]: https://discord.gg/sSryhaEv79
+# [![Discord][discord-news-badge]][discord-link]
 
-# https://docs.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexa
+# https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexa
 # Pending file delete after reboot
 $Signature = @{
 	Namespace        = "WinAPI"
@@ -1144,11 +1146,10 @@ Invoke-RestMethod -Uri "https://api.github.com/repos/microsoft/winget-cli/conten
 New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -Name AutoConfigURL -PropertyType String -Value "link to pac" -Force
 
 $Signature = @{
-	Namespace          = "WinAPI"
-	Name               = "wininet"
-	Language           = "CSharp"
-	CompilerParameters = $CompilerParameters
-	MemberDefinition   = @"
+	Namespace        = "WinAPI"
+	Name             = "wininet"
+	Language         = "CSharp"
+	MemberDefinition = @"
 [DllImport("wininet.dll", SetLastError = true, CharSet=CharSet.Auto)]
 public static extern bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);
 "@
@@ -1177,7 +1178,7 @@ Set-NetFirewallRule -Group $FirewallRules -Profile Private -Enabled True
 Set-NetFirewallRule -Profile Private -Name FPS-SMB-In-TCP -Enabled True
 Set-NetConnectionProfile -NetworkCategory Private
 
-# Create a 1MB (in KB) binary file
+# Create a 1 MB (in bytes) binary file
 fsutil file createnew D:\folder\test.bin 1048576
 
 # Create MSI packages list

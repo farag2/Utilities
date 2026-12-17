@@ -1,9 +1,10 @@
 # Hidden URIs
-# https://docs.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app
-[xml]$xml = Get-Content -Path "$env:SystemRoot\ImmersiveControlPanel\Settings\AllSystemSettings_{253E530E-387D-4BC2-959D-E6F86122E5F2}.xml"
+# https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings
+# GUIDs in file names depend on Windows version
+$Files = Get-ChildItem -Path "$env:SystemRoot\ImmersiveControlPanel\Settings\AllSystemSettings_*.xml" -File
 
 $String = "Defender"
-$Items = $xml.PCSettings.SearchableContent | Where-Object -FilterScript {$_.FileName -match $String} | Where-Object -FilterScript {$_.ApplicationInformation.DeepLink}
+$Items = $Files | ForEach-Object -Process {([xml](Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8)).PCSettings.SearchableContent} | Where-Object -FilterScript {$_.FileName -match $String} | Where-Object -FilterScript {$_.ApplicationInformation.DeepLink}
 
 foreach ($Item in $Items)
 {

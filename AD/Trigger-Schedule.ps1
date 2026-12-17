@@ -15,7 +15,7 @@
 	Trigger-Schedule -All
 
 	.NOTES
-	https://docs.microsoft.com/en-us/mem/configmgr/develop/reference/core/clients/client-classes/triggerschedule-method-in-class-sms_client
+	https://learn.microsoft.com/en-us/mem/configmgr/develop/reference/core/clients/client-classes/triggerschedule-method-in-class-sms_client
 	https://stackoverflow.com/a/63916401/8315671
 	https://www.manishbangia.com/initiate-sccm-client-actions-cmd-line/
 #>
@@ -38,6 +38,7 @@ function Trigger-Schedule
 			"SoftwareMeteringUsage",
 			"SoftwareUpdates",
 			"SoftwareUpdatesScan",
+			"PolicyAgentRequestAssignment",
 			"UserPolicyRetrievalEvalCycle",
 			"WindowsInstallerSourceListUpdate"
 		)]
@@ -71,7 +72,7 @@ function Trigger-Schedule
 	{
 		Write-Verbose -Message $SupportedSchedules[$Schedule] -Verbose
 
-		if (($Schedule -eq "PolicyAgentRequestAssignment") -or ($Schedule -eq "UserPolicyRetrieval"))
+		if (($Schedule -eq "PolicyAgentRequestAssignment") -or ($Schedule -eq "UserPolicyRetrievalEvalCycle"))
 		{
 			$ActualConfig = Get-WmiObject -ClassName CCM_Scheduler_ScheduledMessage -Namespace root\ccm\Policy\$SID\ActualConfig | Where-Object -FilterScript {$_.ScheduledMessageID -eq $SupportedSchedules[$Schedule]}
 			$ActualConfig.Triggers = @('SimpleInterval;Minutes=1;MaxRandomDelayMinutes=0')
@@ -91,13 +92,13 @@ function Trigger-Schedule
 	# Call all schedules at once
 	if ($All)
 	{
-		foreach ($Schedule in $SupportedSchedules.Values)
+		foreach ($Schedule in $SupportedSchedules.Keys)
 		{
-			Write-Verbose -Message $Schedule -Verbose
+			Write-Verbose -Message $SupportedSchedules[$Schedule] -Verbose
 
-			if (($Schedule -eq "PolicyAgentRequestAssignment") -or ($Schedule -eq "UserPolicyRetrieval"))
+			if (($Schedule -eq "PolicyAgentRequestAssignment") -or ($Schedule -eq "UserPolicyRetrievalEvalCycle"))
 			{
-				$ActualConfig = Get-WmiObject -ClassName CCM_Scheduler_ScheduledMessage -Namespace root\ccm\Policy\$SID\ActualConfig | Where-Object -FilterScript {$_.ScheduledMessageID -eq $Schedule}
+				$ActualConfig = Get-WmiObject -ClassName CCM_Scheduler_ScheduledMessage -Namespace root\ccm\Policy\$SID\ActualConfig | Where-Object -FilterScript {$_.ScheduledMessageID -eq $SupportedSchedules[$Schedule]}
 				$ActualConfig.Triggers = @('SimpleInterval;Minutes=1;MaxRandomDelayMinutes=0')
 				$ActualConfig.Put()
 
@@ -108,7 +109,7 @@ function Trigger-Schedule
 			}
 			else
 			{
-				Invoke-CimMethod -Namespace root\ccm -ClassName SMS_Client -MethodName TriggerSchedule -Arguments @{sScheduleID = $Schedule}
+				Invoke-CimMethod -Namespace root\ccm -ClassName SMS_Client -MethodName TriggerSchedule -Arguments @{sScheduleID = $SupportedSchedules[$Schedule]}
 			}
 		}
 

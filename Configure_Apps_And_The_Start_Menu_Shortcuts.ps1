@@ -27,7 +27,7 @@ if (Test-Path -Path $env:ProgramFiles\AIMP)
 	)
 	Start-Process -FilePath "$env:ProgramFiles\AIMP\Elevator.exe" -ArgumentList $Arguments
 
-	[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 	$Parameters = @{
 		Uri             = "https://raw.githubusercontent.com/farag2/Utilities/master/Apps/AIMP/AIMP.ini"
@@ -156,12 +156,12 @@ if (Test-Path -Path "$env:ProgramFiles\MPC-BE")
 
 	$Remove = @(
 		"$env:ProgramData\Microsoft\Windows\Start Menu\Programs\MPC-BE x64",
-		"$env:ProgramFiles\MPC-BE x64\Authors mpc-hc team.txt",
-		"$env:ProgramFiles\MPC-BE x64\Authors.txt",
-		"$env:ProgramFiles\MPC-BE x64\Changelog.Rus.txt",
-		"$env:ProgramFiles\MPC-BE x64\Changelog.txt",
-		"$env:ProgramFiles\MPC-BE x64\COPYING.txt",
-		"$env:ProgramFiles\MPC-BE x64\Readme.txt"
+		"$env:ProgramFiles\MPC-BE\Authors mpc-hc team.txt",
+		"$env:ProgramFiles\MPC-BE\Authors.txt",
+		"$env:ProgramFiles\MPC-BE\Changelog.Rus.txt",
+		"$env:ProgramFiles\MPC-BE\Changelog.txt",
+		"$env:ProgramFiles\MPC-BE\COPYING.txt",
+		"$env:ProgramFiles\MPC-BE\Readme.txt"
 	)
 	Remove-Item -Path $Remove -Recurse -Force -ErrorAction Ignore
 
@@ -187,7 +187,7 @@ if (Test-Path -Path "$env:ProgramFiles\Notepad++")
 
 	New-ItemProperty -Path "HKCU:\SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" -Name "C:\Program Files\Notepad++\notepad++.exe.FriendlyAppName" -PropertyType String -Value "Notepad++" -Force
 
-	cmd.exe --% /c ftype txtfile=%ProgramFiles%\Notepad++\notepad++.exe "%1"
+	cmd.exe --% /c ftype txtfile="%ProgramFiles%\Notepad++\notepad++.exe" "%1"
 	cmd.exe --% /c assoc .cfg=txtfile
 	cmd.exe --% /c assoc .ini=txtfile
 	cmd.exe --% /c assoc .log=txtfile
@@ -253,7 +253,7 @@ if (Test-Path -Path "$env:ProgramFiles\paint.net")
 		{
 			New-Item -Path Registry::HKEY_CLASSES_ROOT\*\shell\Paint.NET\command -Force
 		}
-		New-ItemProperty -LiteralPath Registry::HKEY_CLASSES_ROOT\*\shell\Paint.NET\command -Name "(Default)" -PropertyType String -Value "$Value `"%1`"" -Force
+		New-ItemProperty -LiteralPath Registry::HKEY_CLASSES_ROOT\*\shell\Paint.NET\command -Name "(Default)" -PropertyType String -Value "`"$Value`" `"%1`"" -Force
 	}
 }
 
@@ -268,7 +268,7 @@ if (Test-Path -Path "$env:ProgramFiles\qBittorrent")
 	}
 	Remove-Item -Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\qBittorrent" -Recurse -Force -ErrorAction Ignore
 
-	# https://github.com/farag2/Utilities/blob/master/qBittorrent/qBittorrent.ini
+	# https://github.com/farag2/Utilities/blob/master/Apps/qBittorrent/qBittorrent.ini
 	$Parameters = @{
 		Uri             = "https://raw.githubusercontent.com/farag2/Utilities/master/Apps/qBittorrent/qBittorrent.ini"
 		OutFile         = "$env:APPDATA\qBittorrent\qBittorrent.ini"
@@ -292,8 +292,8 @@ if (Test-Path -Path "$env:ProgramFiles\qBittorrent")
 	(Get-Content -Path "$env:APPDATA\qBittorrent\qBittorrent.ini" -Encoding UTF8) -replace "General\\CustomUIThemePath=", "General\CustomUIThemePath=$qbtheme" | Set-Content -Path "$env:APPDATA\qBittorrent\qBittorrent.ini" -Encoding UTF8 -Force
 
 	# Add to the Windows Defender Firewall exclusion list
-	New-NetFirewallRule -DisplayName "qBittorent" -Direction Inbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
-	New-NetFirewallRule -DisplayName "qBittorent" -Direction Outbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
+	New-NetFirewallRule -DisplayName "qBittorrent" -Direction Inbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
+	New-NetFirewallRule -DisplayName "qBittorrent" -Direction Outbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
 }
 
 # Steam
@@ -353,7 +353,7 @@ if (Test-Path -Path "$env:ProgramFiles\WinRAR")
 	Invoke-WebRequest @Parameters
 
 	# Change the file encoding to UTF-16 LE
-	(Get-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding Default) | Set-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding BigEndianUnicode -Force
+	(Get-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding Default) | Set-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding Unicode -Force
 
 	# Start WinRAR to apply changes
 	Start-Process -FilePath "$env:ProgramFiles\WinRAR\WinRAR.exe" -ArgumentList "-setup_integration" -Wait

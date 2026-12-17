@@ -1,8 +1,8 @@
-# Convert Word files to PDF. If a corrputed file is found it will be written to variable
+# Convert Word files to PDF. If a corrupted file is found it will be written to variable
 
 # Remove all records about corrupted files
 Remove-ItemProperty -Path HKCU:\Software\Microsoft\Office\16.0\Word\Resiliency\DisabledItems -Name * -ErrorAction Ignore
-Clear-Variable -Name CorruptedFiles -Force -ErrorAction Ignore
+Clear-Variable -Name CorruptedFiles, SkippedFiles -Force -ErrorAction Ignore
 
 $Word = New-Object -ComObject Word.Application
 # We need $true to see if Word found a corrupted file or other information pop-ups
@@ -25,9 +25,17 @@ Get-ChildItem -Path "D:\folder" -Include *.docx, *.doc -Recurse -File | ForEach-
 	foreach ($Item in $Path.Property)
 	{
 		# Decode binary record that actually is a full path to a corrupted file
-		if ([System.Text.Encoding]::Unicode.GetString((Get-ItemPropertyValue -Path HKCU:\Software\Microsoft\Office\16.0\Word\Resiliency\DisabledItems -Name $Item)) -match $_.FullName)
+		if ([System.Text.Encoding]::Unicode.GetString((Get-ItemPropertyValue -Path HKCU:\Software\Microsoft\Office\16.0\Word\Resiliency\DisabledItems -Name $Item)) -match [regex]::Escape($_.FullName))
 		{
 			$CorruptedFiles += "`n$($_.FullName)"
+
+			# Do not convert a corrupted file
+			if ($Document)
+			{
+				$Document.Close($false)
+			}
+
+			return
 		}
 	}
 
@@ -44,18 +52,14 @@ $null = [System.Runtime.Interopservices.Marshal]::ReleaseComObject($Word)
 
 if ($SkippedFiles)
 {
-	$CorruptedFiles | ForEach-Object -Process {
-		[PSCustomObject]@{
-			"Skipped Files" = $SkippedFiles
-		}
+	[PSCustomObject]@{
+		"Skipped Files" = $SkippedFiles
 	} | Format-Table -AutoSize -Wrap
 }
 
 if ($CorruptedFiles)
 {
-	$CorruptedFiles | ForEach-Object -Process {
-		[PSCustomObject]@{
-			"Corrupted Files" = $CorruptedFiles
-		}
+	[PSCustomObject]@{
+		"Corrupted Files" = $CorruptedFiles
 	} | Format-Table -AutoSize -Wrap
 }

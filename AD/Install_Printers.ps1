@@ -7,7 +7,7 @@ $Printers = @{
 	Finance        = @("printer1")
 	Legal          = @("printer2", "printer3")
 }
-$InstallingPrinters = @(Get-Printer -ComputerName ukhadps003 -Name $Printers[$OU] | Where-Object -FilterScript {$_.DeviceType -eq "Print"})
+$InstallingPrinters = @(Get-Printer -ComputerName "<printserver>" -Name $Printers[$OU] | Where-Object -FilterScript {$_.DeviceType -eq "Print"})
 
 foreach ($InstallingPrinter in $InstallingPrinters.Name)
 {
@@ -17,5 +17,5 @@ foreach ($InstallingPrinter in $InstallingPrinters.Name)
 Start-Process -FilePath ms-settings:printers
 
 # Set default printer
-$DefaultPrinter = Get-CimInstance -ClassName CIM_Printer | Where-Object -FilterScript {$_.ShareName -eq "$($InstallingPrinter | Select-Object -Index 0)"}
+$DefaultPrinter = Get-CimInstance -ClassName CIM_Printer | Where-Object -FilterScript {$_.ShareName -eq "$($InstallingPrinters.Name | Select-Object -Index 0)"}
 Invoke-CimMethod -InputObject $DefaultPrinter -MethodName SetDefaultPrinter

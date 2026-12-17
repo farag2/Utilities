@@ -1,4 +1,4 @@
-Get-DistributionGroupMember -Identity <DL_Name> | Foreach-Object -Process {
+Get-DistributionGroupMember -Identity "<DL_Name>" | Foreach-Object -Process {
 	[PSCustomObject]@{
 		"Friendly Name"        = $_.DisplayName
 		"E-Mail Address"       = $_.PrimarySmtpAddress

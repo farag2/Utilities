@@ -22,7 +22,9 @@ function Test-ADCredentials
 	}
 	else
 	{
-		New-Object -TypeName System.DirectoryServices.AccountManagement.PrincipalContext([System.DirectoryServices.AccountManagement.ContextType]::Machine, $env:COMPUTERNAME).ValidateCredentials($User, $Password)
+		$PrincipalContext = New-Object -TypeName System.DirectoryServices.AccountManagement.PrincipalContext([System.DirectoryServices.AccountManagement.ContextType]::Machine, $env:COMPUTERNAME)
+		$PrincipalContext.ValidateCredentials($User, $Password)
+		$PrincipalContext.Dispose()
 	}
 }
 Test-ADCredentials -User "" -Password ""

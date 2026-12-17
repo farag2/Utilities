@@ -6,13 +6,13 @@ powershell.exe -NoProfile -NoLogo -Command Start-Process powershell -WindowStyle
 	TAKEOWN /F '$PSScriptRoot\..\rolloutfile.tv13'
 	ICACLS '$PSScriptRoot\..\rolloutfile.tv13' --% /grant:r %USERNAME%:F
 
-	$Lefovers = @(
+	`$Lefovers = @(
 		'$PSScriptRoot\..\rolloutfile.tv13',
-		$env:LOCALAPPDATA\TeamViewer,
-		$env:APPDATA\TeamViewer,
-		HKCU:\Software\TeamViewer
+		'$env:LOCALAPPDATA\TeamViewer',
+		'$env:APPDATA\TeamViewer',
+		'HKCU:\Software\TeamViewer'
 	)
-	Remove-Item -Path $Lefovers -Recurse -Force
+	Remove-Item -Path `$Lefovers -Recurse -Force
 
 	exit
 }" -Verb RunAs

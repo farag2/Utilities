@@ -1,93 +1,84 @@
-# https://www.deviantart.com/jepricreations/art/Windows-11-Cursors-Concept-v2-886489356
-# Install cursor
+#Requires -RunAsAdministrator
 
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+# Install the "W11 Cursors Dark Free" cursors
+# https://jepricreations.com/products/w11-cursor-concept-free
 
-if ($Host.Version.Major -eq 5)
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+if ($PSVersionTable.PSVersion.Major -eq 5)
 {
 	# Progress bar can significantly impact cmdlet performance
 	# https://github.com/PowerShell/PowerShell/issues/2138
 	$Script:ProgressPreference = "SilentlyContinue"
 }
 
-$DownloadsFolder = Get-ItemPropertyValue -Path "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" -Name "{374DE290-123F-4565-9164-39C4925E467B}"
+# "Dark" or "Light"
+$Theme   = "Dark"
+$Folder  = "W11 Cursor $Theme Free"
+# tar.exe cannot open an archive if its path contains characters outside the system code page (e.g. a Cyrillic username), so we download it to the $env:SystemRoot\Cursors folder
+$Archive = "$env:SystemRoot\Cursors\w11-cursor-concept-free.zip"
+
+# https://github.com/farag2/Sophia-Script-for-Windows/tree/main/Cursors
 $Parameters = @{
-	Uri             = "https://github.com/farag2/Sophia-Script-for-Windows/raw/master/Misc/dark.zip"
-	OutFile         = "$DownloadsFolder\dark.zip"
+	Uri             = "https://raw.githubusercontent.com/farag2/Sophia-Script-for-Windows/refs/heads/main/Cursors/w11-cursor-concept-free.zip"
+	OutFile         = $Archive
 	UseBasicParsing = $true
 	Verbose         = $true
+	ErrorAction     = "Stop"
 }
 Invoke-WebRequest @Parameters
 
-if (-not (Test-Path -Path "$env:SystemRoot\Cursors\W11_dark_v2.2"))
+if (-not (Test-Path -Path "$env:SystemRoot\Cursors\$Folder"))
 {
-	New-Item -Path "$env:SystemRoot\Cursors\W11_dark_v2.2" -ItemType Directory -Force
+	New-Item -Path "$env:SystemRoot\Cursors\$Folder" -ItemType Directory -Force
 }
 
-# Extract archive. We cannot call tar.exe due to it fails to extract files if username has cyrillic first letter in lowercase
-# Start-Process -FilePath "$env:SystemRoot\System32\tar.exe" -ArgumentList "-xf `"$DownloadsFolder\dark.zip`" -C `"$env:SystemRoot\Cursors\W11_dark_v2.2`" -v"
-# https://github.com/PowerShell/PowerShell/issues/21070
-Add-Type -Assembly System.IO.Compression.FileSystem
-$ZIP = [IO.Compression.ZipFile]::OpenRead("$DownloadsFolder\dark.zip")
-$ZIP.Entries | ForEach-Object -Process {
-	[IO.Compression.ZipFileExtensions]::ExtractToFile($_, "$env:SystemRoot\Cursors\W11_dark_v2.2\$($_.Name)", $true)
-}
-$ZIP.Dispose()
+# Extract archive from "dark" or "light" folder only
+& "$env:SystemRoot\System32\tar.exe" -xvf $Archive -C "$env:SystemRoot\Cursors\$Folder" --strip-components=1 "$($Theme.ToLower())/"
+$ExitCode = $LASTEXITCODE
 
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name "(default)" -PropertyType String -Value "W11 Cursors Dark Free v2.2 by Jepri Creations" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name AppStarting -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\working.ani" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Arrow -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\pointer.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name ContactVisualization -PropertyType DWord -Value 1 -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Crosshair -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\precision.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name CursorBaseSize -PropertyType DWord -Value 32 -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name GestureVisualization -PropertyType DWord -Value 31 -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Hand -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\link.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Help -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\help.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name IBeam -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\beam.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name No -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\unavailable.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name NWPen -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\handwriting.cur" -Force
-# This is not a typo
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Person -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\pin.cur" -Force
-# This is not a typo
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Pin -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\person.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name precisionhair -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\precision.cur" -Force
+Remove-Item -Path $Archive, "$env:SystemRoot\Cursors\$Folder\Install.inf" -Force -ErrorAction Ignore
+
+# Do not apply the scheme if the archive was extracted only in part
+if ($ExitCode -ne 0)
+{
+	Write-Warning -Message "Cannot extract $Archive"
+	exit
+}
+
+$Cursors = [ordered]@{
+	Arrow       = "arrow.cur"
+	Help        = "help.cur"
+	AppStarting = "appstarting.ani"
+	Wait        = "wait.ani"
+	Crosshair   = "crosshair.cur"
+	IBeam       = "ibeam.cur"
+	NWPen       = "nwpen.cur"
+	No          = "no.cur"
+	SizeNS      = "sizens.cur"
+	SizeWE      = "sizewe.cur"
+	SizeNWSE    = "sizenwse.cur"
+	SizeNESW    = "sizenesw.cur"
+	SizeAll     = "sizeall.cur"
+	UpArrow     = "uparrow.cur"
+	Hand        = "hand.cur"
+	Pin         = "pin.cur"
+	Person      = "person.cur"
+}
+foreach ($Cursor in $Cursors.Keys)
+{
+	New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name $Cursor -PropertyType ExpandString -Value "%SystemRoot%\Cursors\$Folder\$($Cursors[$Cursor])" -Force
+}
+New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name "(default)" -PropertyType String -Value "$Folder by Jepri Creations" -Force
 New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name "Scheme Source" -PropertyType DWord -Value 1 -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name SizeAll -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\move.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name SizeNESW -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\dgn2.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name SizeNS -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\vert.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name SizeNWSE -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\dgn1.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name SizeWE -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\horz.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name UpArrow -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\alternate.cur" -Force
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors" -Name Wait -PropertyType ExpandString -Value "%SystemRoot%\Cursors\W11_dark_v2.2\busy.ani" -Force
 
 if (-not (Test-Path -Path "HKCU:\Control Panel\Cursors\Schemes"))
 {
 	New-Item -Path "HKCU:\Control Panel\Cursors\Schemes" -Force
 }
-[string[]]$Schemes = (
-	"%SystemRoot%\Cursors\W11_dark_v2.2\pointer.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\help.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\working.ani",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\busy.ani",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\precision.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\beam.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\handwriting.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\unavailable.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\vert.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\horz.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\dgn1.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\dgn2.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\move.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\alternate.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\link.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\person.cur",
-	"%SystemRoot%\Cursors\W11_dark_v2.2\pin.cur"
-) -join ","
-New-ItemProperty -Path "HKCU:\Control Panel\Cursors\Schemes" -Name "W11 Cursors Dark Free v2.2 by Jepri Creations" -PropertyType String -Value $Schemes -Force
-
-Start-Sleep -Seconds 1
-
-Remove-Item -Path "$DownloadsFolder\dark.zip" -Force
+# The order of $Cursors is the order Windows expects in a scheme
+$Scheme = ($Cursors.Values | ForEach-Object -Process {"%SystemRoot%\Cursors\$Folder\$_"}) -join ","
+New-ItemProperty -Path "HKCU:\Control Panel\Cursors\Schemes" -Name "$Folder by Jepri Creations" -PropertyType String -Value $Scheme -Force
 
 # Reload cursor on-the-fly
 $Signature = @{
@@ -96,12 +87,11 @@ $Signature = @{
 	Language         = "CSharp"
 	MemberDefinition = @"
 [DllImport("user32.dll", EntryPoint = "SystemParametersInfo")]
-public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, uint pvParam, uint fWinIni);
+public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
 "@
-	}
-	if (-not ("WinAPI.Cursor" -as [type]))
-	{
-		Add-Type @Signature
-	}
-	[WinAPI.Cursor]::SystemParametersInfo(0x0057, 0, $null, 0)
 }
+if (-not ("WinAPI.Cursor" -as [type]))
+{
+	Add-Type @Signature
+}
+[WinAPI.Cursor]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 0)

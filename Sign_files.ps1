@@ -33,8 +33,8 @@ $publisherStore.Add($authenticode)
 # Close the TrustedPublisher certificate store
 $publisherStore.Close()
 
-# Get the code-signing certificate from the local computer's certificate store with the name "Sophia Authenticode" and store it to the $codeCertificate variable
-$codeCertificate = Get-ChildItem -Path Cert:\LocalMachine\My | Where-Object -FilterScript {$_.Subject -eq "CN=$CertName"}
+# Get the certificate we have just created. There may be several ones with the same name
+$codeCertificate = Get-ChildItem -Path Cert:\LocalMachine\My | Where-Object -FilterScript {$_.Thumbprint -eq $authenticode.Thumbprint}
 
 # TimeStampServer specifies the trusted timestamp server that adds a timestamp to script's digital signature
 # Adding a timestamp ensures that your code will not expire when the signing certificate expires

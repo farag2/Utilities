@@ -14,6 +14,5 @@ $Terminal | Where-Object -FilterScript {$_.ChildElements.ChildDescription} | For
 }
 #>
 
-ConvertTo-Json -InputObject $Terminal -Depth 4 | Set-Content -Path "D:\Downloads\1.js" -Encoding UTF8 -Force
-# Re-save in the UTF-8 without BOM encoding due to JSON must not has the BOM: https://datatracker.ietf.org/doc/html/rfc8259#section-8.1
-Set-Content -Value (New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false).GetBytes($(Get-Content -Path "D:\Downloads\1.js" -Raw)) -Encoding Byte -Path "D:\Downloads\1.js" -Force
+# JSON must not have the BOM: https://datatracker.ietf.org/doc/html/rfc8259#section-8.1. WriteAllText saves in UTF-8 without BOM both in PowerShell 5.1 and 7
+[System.IO.File]::WriteAllText("D:\Downloads\1.js", (ConvertTo-Json -InputObject $Terminal -Depth 4))

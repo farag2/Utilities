@@ -19,7 +19,7 @@ $UserName = @{
 Write-Verbose -Message "Local Users" -Verbose
 (Get-LocalUser | Out-String).Trim()
 
-Write-Verbose -Message "Group Membership"
+Write-Verbose -Message "Group Membership" -Verbose
 if ((Get-CimInstance -ClassName CIM_ComputerSystem).PartOfDomain -eq $true)
 {
 	Get-ADPrincipalGroupMembership $env:USERNAME | Select-Object -Property Name
@@ -100,6 +100,8 @@ enum DriveType
 {
 	RemovableDrive = 2
 	HardDrive      = 3
+	CDROM          = 5
+	RAMDisk        = 6
 }
 $Type = @{
 	Name       = "Drive Type"
@@ -148,7 +150,7 @@ enum ThreatStatusID
 	QuarantineFailed = 102
 	RemoveFailed     = 103
 	AllowFailed      = 104
-	Abondoned        = 105
+	Abandoned        = 105
 	BlockedFailed    = 107
 }
 (Get-MpThreatDetection | ForEach-Object -Process {

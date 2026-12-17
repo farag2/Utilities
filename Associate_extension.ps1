@@ -28,9 +28,10 @@ $Extensions = @(
 foreach ($Extension in $Extensions)
 {
 	$FileType = $Extension.Split(".")[1] + "file"
-	& cmd.exe /c assoc $Extension=$FileType
-	& cmd.exe /c assoc $FileType\DefaultIcon=%ProgramFiles%\Notepad++\notepad++.exe,0
-	& cmd.exe /c ftype $FileType="%ProgramFiles%\Notepad++\notepad++.exe" "%1"
+	# Without quotes PowerShell passes ".cfg =cfgfile"
+	& cmd.exe /c "assoc $Extension=$FileType"
+	& cmd.exe /c "assoc $FileType\DefaultIcon=%ProgramFiles%\Notepad++\notepad++.exe,0"
+	& cmd.exe /c "ftype $FileType=`"%ProgramFiles%\Notepad++\notepad++.exe`" `"%1`""
 }
 
 # The following extensions cannot be associated within the same method like the previous ones
@@ -42,7 +43,7 @@ $Extensions = @{
 foreach ($Extension in $Extensions.Keys)
 {
 	$FileType = $Extensions[$Extension]
-	& cmd.exe /c assoc $Extensions.Keys=$FileType
+	& cmd.exe /c "assoc $Extension=$FileType"
 	& cmd.exe /c "assoc $FileType\DefaultIcon=%ProgramFiles%\Notepad++\notepad++.exe,0"
 	& cmd.exe /c "ftype $FileType=`"%ProgramFiles%\Notepad++\notepad++.exe`" `"%1`""
 }

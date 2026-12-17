@@ -15,7 +15,7 @@
 	Write data to an xml file
 
 	.EXAMPLE
-	AddEntryInConfig -Selector "//tutorials[@name='tutorial:start']" -Path "C:\Desktop\test.xml" -NewNode "PowerShell"
+	AddEntryInConfig -Selector "//Actions" -Path "C:\Desktop\test.xml" -Fragment "<Item></Item>"
 
 	.NOTES
 	https://social.technet.microsoft.com/Forums/scriptcenter/en-US/eb4f4d97-1c6e-41e5-830f-244b50bf722c/append-to-an-xml-file-with-powershell

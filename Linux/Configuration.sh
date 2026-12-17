@@ -12,8 +12,8 @@ sudo apt --fix-broken install
 sudo apt-get upgrade --fix-missing
 
 # Upgrade
-apt-get dist-upgrade
-do-release-upgrade
+sudo apt full-upgrade
+sudo do-release-upgrade
 
 # Change password
 passwd
@@ -173,7 +173,7 @@ sudo chmod 600 /etc/netplan/60-extra-ip.yaml
 sudo netplan try
 # Check IP address
 curl --interface <new IP address> https://ifconfig.me
-# Check from you country of origin
+# Check from your country of origin
 Test-NetConnection <new IP address> -Port 443
 Test-NetConnection <new IP address> -Port <SSH port>
 # Open outbound records and edit "direct"
@@ -233,28 +233,14 @@ Start-Service -Name ssh-agent
 & "$env:SystemRoot\System32\OpenSSH\ssh.exe" user@ip_address -p <port> -i "$env:USERPROFILE\.ssh\<ssh-file-without-pub-ext>" -v
 
 # List directories via FTP
-# FTP sends the password in plain text. Use FTPS ($Request.EnableSsl = $true) if the server supports it
-# FtpWebRequest is marked as obsolete in PowerShell 7
+# FTP sends the password in plain text. Use FTPS if the server supports it
+# curl.exe is built into Windows. FtpWebRequest is marked as obsolete in PowerShell 7
 $Resource = ""
 $Port = ""
 $Login = ""
 $Password = ""
-$Request = [System.Net.FtpWebRequest]::Create("ftp://${Resource}:${Port}")
-$Request.Credentials = New-Object -TypeName System.Net.NetworkCredential -ArgumentList $Login, $Password
-$Request.Method = [System.Net.WebRequestMethods+Ftp]::ListDirectory
-# Use $true for FTPS
-$Request.EnableSsl = $false
-$Response = $Request.GetResponse()
-$ResponseStream = $Response.GetResponseStream()
-$Reader = New-Object -TypeName System.IO.StreamReader -ArgumentList $ResponseStream
-# List directories and files
-$Files = while (-not $Reader.EndOfStream)
-{
-	$Reader.ReadLine()
-}
-$Reader.Close()
-$Response.Close()
-$Files
+# Add --ssl-reqd for FTPS
+& "$env:SystemRoot\System32\curl.exe" --silent --show-error --list-only --user "${Login}:${Password}" "ftp://${Resource}:${Port}/"
 
 #
 & "$env:SystemRoot\System32\ftp.exe" IP_address

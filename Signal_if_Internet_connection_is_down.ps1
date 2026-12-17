@@ -14,9 +14,11 @@ while ($true)
 			Write-Warning -Message "Internet connection is up" -Verbose
 		}
 	}
-	catch [System.Net.WebException]
+	catch
 	{
 		# Play beep
 		[console]::beep(500,300)
 	}
+
+	Start-Sleep -Seconds 1
 }

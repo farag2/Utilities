@@ -4,7 +4,7 @@
 }
 $Date = @{
 	Name       = "Date"
-	Expression = {$_.Date.Tostring().Split("")[0]}
+	Expression = {$_.Date.ToString("yyyy-MM-dd")}
 }
 $AllDrivers = Get-WindowsDriver -Online -All | Where-Object -FilterScript {$_.Driver -like 'oem*inf'} | Select-Object -Property $OriginalFileName, Driver, ClassDescription, ProviderName, $Date, Version
 

@@ -1,8 +1,8 @@
 # Printers list
 $PrinterIPs = @(
-	IP_address1,
-	IP_address2,
-	IP_address3
+	"IP_address1",
+	"IP_address2",
+	"IP_address3"
 )
 foreach ($PrinterIP in $PrinterIPs)
 {

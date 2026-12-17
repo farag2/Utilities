@@ -1,6 +1,8 @@
-# Silently uninstall Yandex Browser
+﻿# Silently uninstall Yandex Browser
 # Get the Yandex Browser uninstall string
-[string]$YandexUninstallString = Get-Package -Name Yandex -ErrorAction Ignore | ForEach-Object -Process {$_.Meta.Attributes["UninstallString"]}
+# Get-Package doesn't list installed programs in PowerShell 7, so we read the registry
+$UninstallKeys = Get-ItemProperty -Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction Ignore
+[string]$YandexUninstallString = ($UninstallKeys | Where-Object -FilterScript {$_.DisplayName -eq "Yandex"} | Select-Object -First 1).UninstallString
 if ($YandexUninstallString)
 {
 	# Stop all Yandex Browser processes
@@ -15,14 +17,17 @@ if ($YandexUninstallString)
 	# Get arguments
 	[string[]]$YandexBrowserSetup = ($YandexUninstallString -Replace("\s*--",",--")).Split(",").Trim()
 	# Uninstall Yandex Browser
-	Start-Process -FilePath $YandexBrowserSetup[0] -ArgumentList "$YandexBrowserSetup[1..2] --force-uninstall" -Wait
+	Start-Process -FilePath $YandexBrowserSetup[0].Trim('"') -ArgumentList "$($YandexBrowserSetup[1..2]) --force-uninstall" -Wait
 
 	# Get the pinned Yandex button uninstall string. In Russian only
-	[string]$YandexUninstallString = Get-Package -Name "Кнопка `"Яндекс`" на панели задач" -ErrorAction Ignore | ForEach-Object -Process {$_.Meta.Attributes["UninstallString"]}
-	# Get arguments
-	[string[]]$YandexBrowserSetup = ($YandexUninstallString -Replace("\s*--",",--")).Split(",").Trim()
-	# Uninstall the Yandex button
-	Start-Process -FilePath $YandexBrowserSetup[0] -ArgumentList $YandexBrowserSetup[1..1] -Wait
+	[string]$YandexUninstallString = ($UninstallKeys | Where-Object -FilterScript {$_.DisplayName -eq "Кнопка `"Яндекс`" на панели задач"} | Select-Object -First 1).UninstallString
+	if ($YandexUninstallString)
+	{
+		# Get arguments
+		[string[]]$YandexBrowserSetup = ($YandexUninstallString -Replace("\s*--",",--")).Split(",").Trim()
+		# Uninstall the Yandex button
+		Start-Process -FilePath $YandexBrowserSetup[0].Trim('"') -ArgumentList $YandexBrowserSetup[1..1] -Wait
+	}
 
 	# Remove leftovers
 	$YandexTrails = @(

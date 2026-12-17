@@ -7,25 +7,10 @@ function Get-FileLockProcess
 		[string[]]
 		$FilePath
 	)
-	$AssembliesFullInfo = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object {
-		$_.GetName().Name -eq "Microsoft.CSharp" -or
-		$_.GetName().Name -eq "mscorlib" -or
-		$_.GetName().Name -eq "System" -or
-		$_.GetName().Name -eq "System.Collections" -or
-		$_.GetName().Name -eq "System.Core" -or
-		$_.GetName().Name -eq "System.IO" -or
-		$_.GetName().Name -eq "System.Linq" -or
-		$_.GetName().Name -eq "System.Runtime" -or
-		$_.GetName().Name -eq "System.Runtime.Extensions" -or
-		$_.GetName().Name -eq "System.Runtime.InteropServices"
-	} | Where-Object {$_.IsDynamic -eq $False}
-	$ReferencedAssemblies = $AssembliesFullInfo.FullName | Sort-Object | Get-Unique
 	$TypeDefinition = @"
-		using Microsoft.CSharp;
 		using System.Collections.Generic;
 		using System.Collections;
 		using System.IO;
-		using System.Linq;
 		using System.Runtime.InteropServices;
 		using System.Runtime;
 		using System;
@@ -147,8 +132,11 @@ function Get-FileLockProcess
 "@
 	if (-not ("MyCore.Utils.FileLockUtil" -as [type]))
 	{
-		Add-Type -ReferencedAssemblies $ReferencedAssemblies -TypeDefinition $TypeDefinition
+		Add-Type -TypeDefinition $TypeDefinition
 	}
-	[MyCore.Utils.FileLockUtil]::WhoIsLocking($FilePath)
+	foreach ($File in $FilePath)
+	{
+		[MyCore.Utils.FileLockUtil]::WhoIsLocking($File)
+	}
 }
 # Get-FileLockProcess -FilePath "D:\file.ext"

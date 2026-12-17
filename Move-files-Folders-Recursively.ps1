@@ -41,7 +41,8 @@ function Move-Recursively
 		$Destination,
 
 		[string[]]
-		$Include = "*.*",
+		# "*.*" skips files without an extension
+		$Include = "*",
 
 		[string[]]
 		$Exclude = "",
@@ -56,10 +57,20 @@ function Move-Recursively
 		$DeleteAll
 	)
 
+	# Full paths without a trailing slash
+	$Source      = (Resolve-Path -LiteralPath $Source -ErrorAction Stop).ProviderPath.TrimEnd("\")
+	$Destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination).TrimEnd("\")
+
+	# Otherwise -Delete and -DeleteAll would remove the copies too
+	if ("$Destination\".StartsWith("$Source\", [System.StringComparison]::OrdinalIgnoreCase))
+	{
+		throw "Destination folder must not be located inside of the source folder"
+	}
+
 	# Copying files saving folders' structure
 	# -Include & -Exclude work with -LiteralPath only in PowerShell 7
-	Get-ChildItem -LiteralPath $Source -Include $Include -Exclude $Exclude -Recurse -Force | Copy-Item -Destination {
-		$Folder = Split-Path -Path $_.FullName.Replace($Source, $Destination)
+	Get-ChildItem -LiteralPath "$Source\" -Include $Include -Exclude $Exclude -Recurse -Force | Copy-Item -Destination {
+		$Folder = Split-Path -Path ($Destination + $_.FullName.Substring($Source.Length))
 
 		if (-not (Test-Path -LiteralPath $Folder))
 		{
@@ -69,18 +80,18 @@ function Move-Recursively
 		{
 			$Folder
 		}
-	} -Force
+	} -Force -ErrorAction Stop
 
 	# Removing all copied items
 	if ($Delete)
 	{
-		Get-ChildItem -LiteralPath $Source -Include $Include -Exclude $Exclude -Recurse -File -Force | Remove-Item -Recurse -Force
+		Get-ChildItem -LiteralPath "$Source\" -Include $Include -Exclude $Exclude -Recurse -File -Force | Remove-Item -Recurse -Force
 	}
 
 	# Removing empty folders
 	if ($DeleteEmpty)
 	{
-		Get-ChildItem -LiteralPath $Source -Recurse -Directory -Force | Sort-Object {$_.FullName.Length} -Descending | ForEach-Object -Process {
+		Get-ChildItem -LiteralPath "$Source\" -Recurse -Directory -Force | Sort-Object {$_.FullName.Length} -Descending | ForEach-Object -Process {
 			if ($null -eq (Get-ChildItem -LiteralPath $_.FullName -Recurse -Force))
 			{
 				Remove-Item -LiteralPath $_.FullName -Force

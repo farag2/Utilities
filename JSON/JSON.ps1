@@ -61,7 +61,7 @@ $Lelevs = @{
 $JSON | Add-Member -MemberType NoteProperty -Name Level1 -Value $Lelevs
 $JSON | ConvertTo-Json -Depth 4
 #
-$edge = Get-Content -Path "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Preferences" | ConvertFrom-Json
+$edge = Get-Content -Path "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Preferences" -Encoding UTF8 -Raw | ConvertFrom-Json
 $alternate_urls = @(
 	"{google:baseURL}#q={searchTerms}",
 	"{google:baseURL}search#q={searchTerms}"
@@ -73,7 +73,8 @@ $Google = @{
 	}
 }
 $edge | Add-Member -MemberType NoteProperty -Name default_search_provider_data -Value $Google -Force
-ConvertTo-Json -InputObject $edge | Set-Content -Path "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Preferences" -Force
+# Close Edge first. The default depth is 2: everything nested deeper would be lost
+[System.IO.File]::WriteAllText("$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Preferences", (ConvertTo-Json -InputObject $edge -Depth 100 -Compress))
 
 # Add data to JSON. PowerShell 7 only
 $JSON = @'
@@ -85,9 +86,10 @@ $JSON = @'
 $JHT = ConvertFrom-Json -InputObject $JSON -AsHashtable
 
 $JHT += @{
-	"terminal.integrated.shell.windows" = "C:\\Program Files\\PowerShell\\7-preview\\pwsh.exe"
+	"terminal.integrated.defaultProfile.windows" = "PowerShell"
 }
-$JHT | ConvertTo-Json | Set-Content -Path "$env:APPDATA\Code\User\settings.json"
+# Do not write to "$env:APPDATA\Code\User\settings.json" directly: it would replace all your settings
+$JHT | ConvertTo-Json -Depth 32 | Set-Content -Path "D:\settings.json" -Encoding UTF8
 
 # Add-Member without "Value" and "Count" elements in JSON
 Remove-TypeData -TypeName System.Array

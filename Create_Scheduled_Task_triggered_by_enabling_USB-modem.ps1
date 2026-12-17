@@ -4,7 +4,7 @@
 # https://docs.nxlog.co/userguide/integrate/windows-usb-auditing.html
 # https://www.netscylla.com/blog/2020/02/03/Windows-Event-Logs-and-USB-Tracking.html
 # https://www.techrepublic.com/article/how-to-track-down-usb-flash-drive-usage-in-windows-10s-event-viewer/
-# https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-6416
+# https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-6416
 
 # Set UTF-8 encoding to console
 # ping.exe | Out-Null
@@ -18,7 +18,7 @@
 # auditpol /set /subcategory:"{0CCE9248-69AE-11D9-BED3-505054503030}","{0CCE9245-69AE-11D9-BED3-505054503030}","{0CCE9223-69AE-11D9-BED3-505054503030}" /success:enable /failure:enable
 
 <#
-(Get-EventLog –LogName Security -InstanceId 6416 -Newest 1).Message
+(Get-WinEvent -FilterHashtable @{LogName = "Security"; Id = 6416} -MaxEvents 1).Message
 
 Get-WinEvent -FilterHashTable @{
 	LogName   = "Microsoft-Windows-NetworkProfile/Operational"

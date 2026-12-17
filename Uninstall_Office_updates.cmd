@@ -61,7 +61,7 @@ call :convert %1
 set ProduUpdaGuid=%guid%
 set /A cc=%cc%+1
 echo.
-echo Удаляется %cc% из %Count% - %ProduUpdaName%
+echo Uninstalling %cc% of %Count% - %ProduUpdaName%
 start "" /wait msiexec.exe /package {%ProduGuid%} /uninstall {%ProduUpdaGuid%} /qn
 goto :eof
 
