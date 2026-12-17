@@ -53,7 +53,7 @@ function ConvertPathIntoEscapeSequence
 		if ($_ -notmatch "^[\a-zA-Z0-9\s]+$")
 		{
 			# Convert into an escape sequence
-			$Path = [System.Environment]::ExpandEnvironmentVariables($Path) -replace $_, (Get-EscapeSequence -InputObject $_)
+			$Path = [System.Environment]::ExpandEnvironmentVariables($Path) -replace [regex]::Escape($_), (Get-EscapeSequence -InputObject $_)
 		}
 	}
 

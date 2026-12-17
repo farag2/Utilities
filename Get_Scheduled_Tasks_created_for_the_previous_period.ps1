@@ -5,11 +5,11 @@ Get-ScheduledTask | Where-Object -FilterScript {$null -ne $_.Date} | ForEach-Obj
 	$Task = $_
 
 	$_.Date.Split("T") | Where-Object -FilterScript {$_ -notmatch ":"} | ForEach-Object -Process {
-		# Convert dates into the yyyy-MM-dd format
-		$Date = [datetime]::ParseExact($_, "yyyy-MM-dd", $Null).ToString("dd.MM.yyyy")
+		# Convert the date string into a [datetime] object
+		$Date = [datetime]::ParseExact($_, "yyyy-MM-dd", $Null)
 
 		# If task creation date is between the date that less than week ago and the current day
-		if ((Get-Date -Date $Date) -gt (Get-Date).AddDays(-8) -and ((Get-Date -Date $Date) -lt (Get-Date)))
+		if ($Date -gt (Get-Date).AddDays(-8) -and ($Date -lt (Get-Date)))
 		{
 			[PSCustomObject]@{
 				"Task Name"     = $Task.TaskName

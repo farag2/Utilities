@@ -47,7 +47,13 @@ function ExtractZIPFolder
 	Add-Type -Assembly System.IO.Compression.FileSystem
 
 	$ZIP = [IO.Compression.ZipFile]::OpenRead($Source)
-	$ZIP.Entries | Where-Object -FilterScript {($_.FullName -like "$($Folder)/*.*") -and ($ExcludedFiles -notcontains $_.Name) -and ($_.FullName -notmatch $ExcludedFolders)} | ForEach-Object -Process {
+	$ZIP.Entries | Where-Object -FilterScript {
+		$Entry = $_
+		# $ExcludedFolders may be empty or contain several folders
+		$IsExcludedFolder = [bool]($ExcludedFolders | Where-Object -FilterScript {$_ -and ($Entry.FullName -match [regex]::Escape($_))})
+
+		($Entry.FullName -like "$($Folder)/*.*") -and ($ExcludedFiles -notcontains $Entry.Name) -and (-not $IsExcludedFolder)
+	} | ForEach-Object -Process {
 		$File   = Join-Path -Path $Destination -ChildPath $_.FullName
 		$Parent = Split-Path -Path $File -Parent
 

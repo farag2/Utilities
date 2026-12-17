@@ -156,12 +156,12 @@ if (Test-Path -Path "$env:ProgramFiles\MPC-BE")
 
 	$Remove = @(
 		"$env:ProgramData\Microsoft\Windows\Start Menu\Programs\MPC-BE x64",
-		"$env:ProgramFiles\MPC-BE x64\Authors mpc-hc team.txt",
-		"$env:ProgramFiles\MPC-BE x64\Authors.txt",
-		"$env:ProgramFiles\MPC-BE x64\Changelog.Rus.txt",
-		"$env:ProgramFiles\MPC-BE x64\Changelog.txt",
-		"$env:ProgramFiles\MPC-BE x64\COPYING.txt",
-		"$env:ProgramFiles\MPC-BE x64\Readme.txt"
+		"$env:ProgramFiles\MPC-BE\Authors mpc-hc team.txt",
+		"$env:ProgramFiles\MPC-BE\Authors.txt",
+		"$env:ProgramFiles\MPC-BE\Changelog.Rus.txt",
+		"$env:ProgramFiles\MPC-BE\Changelog.txt",
+		"$env:ProgramFiles\MPC-BE\COPYING.txt",
+		"$env:ProgramFiles\MPC-BE\Readme.txt"
 	)
 	Remove-Item -Path $Remove -Recurse -Force -ErrorAction Ignore
 
@@ -353,7 +353,7 @@ if (Test-Path -Path "$env:ProgramFiles\WinRAR")
 	Invoke-WebRequest @Parameters
 
 	# Change the file encoding to UTF-16 LE
-	(Get-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding Default) | Set-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding BigEndianUnicode -Force
+	(Get-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding Default) | Set-Content -Path "$env:ProgramFiles\WinRAR\WinRAR.ini" -Encoding Unicode -Force
 
 	# Start WinRAR to apply changes
 	Start-Process -FilePath "$env:ProgramFiles\WinRAR\WinRAR.exe" -ArgumentList "-setup_integration" -Wait

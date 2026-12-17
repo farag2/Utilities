@@ -13,7 +13,7 @@
 	--password $password
 	--video-password $videopassword
 
-	.LINKS
+	.LINK
 	https://github.com/yt-dlp/yt-dlp
 	https://github.com/BtbN/FFmpeg-Builds
 	https://github.com/denoland/deno

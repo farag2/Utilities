@@ -127,5 +127,5 @@ if ($userID.Length -le 8)
 else
 {
 	Set-ADAccountPassword -Identity $userID -NewPassword (ConvertTo-SecureString -AsPlainText "$userID$userID" -Force) -Reset
-	Write-Warning -Message "Password set `"$userID$userI`""
+	Write-Warning -Message "Password set `"$userID$userID`""
 }

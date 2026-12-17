@@ -60,7 +60,7 @@ $Arguments = @(
 	# Do not execute any file after installation (overrides the '-e' switch)
 	"-sfx_ne"
 )
-Start-Process -FilePath "$DownloadsFolder\AcroRdrDCx64$($Version)_$($IetfLanguageTag).exe" -ArgumentList $Arguments -Wait
+Start-Process -FilePath "$DownloadsFolder\$saveName" -ArgumentList $Arguments -Wait
 
 $Items = @(
 	"$DownloadsFolder\AcroRdrDCx64\WindowsInstaller-KB893803-v2-x86.exe",

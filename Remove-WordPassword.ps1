@@ -11,7 +11,7 @@ function Remove-WordPassword
 
 	# Check if file is opened by another process
 	$File = Split-Path -Path $Path -Leaf
-	$ProcessUsed = Get-CimInstance -ClassName CIM_Process | Where-Object -FilterScript {($_.ProcessId -ne $PID) -and ($_.CommandLine -match $File)}
+	$ProcessUsed = Get-CimInstance -ClassName CIM_Process | Where-Object -FilterScript {($_.ProcessId -ne $PID) -and ($_.CommandLine -match [regex]::Escape($File))}
 	if ($ProcessUsed)
 	{
 		Write-Warning -Message "The file is opened by $($ProcessUsed.ExecutablePath)"

@@ -105,7 +105,7 @@ Get-WinEvent -FilterHashtable $Security | Select-Object $Path, $Time, $User, $Pr
 # Enable Event Log
 $Log = Get-LogProperties -Name Application
 $Log.Enabled = $true
-Set-LogProperties -LogDetails $logsource
+Set-LogProperties -LogDetails $Log
 # & wevtutil.exe set-log Application /e
 
 # Expand the window with "Task manager" title but others to minimize
@@ -525,7 +525,7 @@ $a = 0
 Get-ChildItem -Path D:\Sophia-Script-for-Windows\src -File -Recurse | ForEach-Object -Process {
 	$a += ((Get-Content -Path $_.FullName).Count | Measure-Object -Sum).Sum
 }
-Write-Verbose -Message "Total number of lines: $i" -Verbose
+Write-Verbose -Message "Total number of lines: $a" -Verbose
 
 # Error description
 function Convert-Error ([int]$ErrorCode)
@@ -568,9 +568,9 @@ $Fruits
 $Fruits = {$Fruits}.Invoke()
 $Fruits.GetType()
 
-$Collection.Add("Melon")
-$Collection.Remove("Apple")
-$Collection
+$Fruits.Add("Melon")
+$Fruits.Remove("Apple")
+$Fruits
 
 # Arrays
 $Fruits = "Apple","Pear","Banana","Orange"
@@ -704,9 +704,9 @@ if (-not $Services)
 }
 #
 $Files = @(
-	D:\folder\1.txt,
-	D:\folder\2.txt,
-	D:\folder\3.txt
+	"D:\folder\1.txt",
+	"D:\folder\2.txt",
+	"D:\folder\3.txt"
 )
 if (($Files | Test-Path) -contains $false)
 {
@@ -761,7 +761,7 @@ Get-Content -Path "D:\1.txt" -Encoding UTF8 | ForEach-Object -Process {
 # Remove first X strings in file
 $File = Get-Content -Path D:\1.txt -Encoding UTF8
 $LineNumber = ($File | Select-String -Pattern "Pattern").LineNumber
-$x[($LineNumber-1)..($File.Count)] | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
+$File[($LineNumber-1)..($File.Count)] | Set-Content -Path D:\1.txt -Encoding UTF8 -Force
 
 # Remove string in file
 $hosts = Get-Content -Path D:\1.txt -Encoding UTF8 -Force

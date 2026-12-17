@@ -9,7 +9,7 @@ Get-ChildItem -Path $PSScriptRoot -Include *.xls -Recurse | ForEach-Object {
 	Write-Warning -Message "$($_.FullName) file converting"
 
 	$Workbook = $Excel.Workbooks.Open($_.FullName)
-	$Workbook.SaveAs($_.FullName.Replace("xls", "xlsx"), [Microsoft.Office.Interop.Excel.XlFileFormat]::xlWorkbookDefault)
+	$Workbook.SaveAs([System.IO.Path]::ChangeExtension($_.FullName, "xlsx"), [Microsoft.Office.Interop.Excel.XlFileFormat]::xlWorkbookDefault)
 	$Workbook.Close()
 }
 $Excel.Quit()

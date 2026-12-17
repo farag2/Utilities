@@ -30,6 +30,7 @@ $Parameters = @{
 }
 $Token = Invoke-RestMethod @Parameters
 
+# IssuerCode uses "-"
 $Body = @"
 {
     "request": {
@@ -70,7 +71,7 @@ $Body = @"
                             "DocumentNumber": "",
                             "DateIssued": "",
                             "Issuer": "",
-                            "IssuerCode": "" // IssuerCode uses "-"
+                            "IssuerCode": ""
                         }
                     ],
                     "IsEntrepreneur": false,

@@ -42,7 +42,7 @@ $Extensions = @{
 foreach ($Extension in $Extensions.Keys)
 {
 	$FileType = $Extensions[$Extension]
-	& cmd.exe /c assoc $Extensions.Keys=$FileType
+	& cmd.exe /c "assoc $Extension=$FileType"
 	& cmd.exe /c "assoc $FileType\DefaultIcon=%ProgramFiles%\Notepad++\notepad++.exe,0"
 	& cmd.exe /c "ftype $FileType=`"%ProgramFiles%\Notepad++\notepad++.exe`" `"%1`""
 }

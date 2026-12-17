@@ -109,4 +109,4 @@ function Download-YandexFiles
 		Write-Warning -Message "Files failed to copy: $($Failed.Count)"
 	}
 }
-YandexDiskRescue -Source "yandex:" -Destination D:\Yandex -rclone "D:\Desktop\rclone.exe"
+Download-YandexFiles -Source "yandex:" -Destination D:\Yandex -rclone "D:\Desktop\rclone.exe"

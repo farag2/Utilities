@@ -17,5 +17,5 @@ foreach ($InstallingPrinter in $InstallingPrinters.Name)
 Start-Process -FilePath ms-settings:printers
 
 # Set default printer
-$DefaultPrinter = Get-CimInstance -ClassName CIM_Printer | Where-Object -FilterScript {$_.ShareName -eq "$($InstallingPrinter | Select-Object -Index 0)"}
+$DefaultPrinter = Get-CimInstance -ClassName CIM_Printer | Where-Object -FilterScript {$_.ShareName -eq "$($InstallingPrinters.Name | Select-Object -Index 0)"}
 Invoke-CimMethod -InputObject $DefaultPrinter -MethodName SetDefaultPrinter

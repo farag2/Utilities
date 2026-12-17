@@ -15,7 +15,7 @@ if ($YandexUninstallString)
 	# Get arguments
 	[string[]]$YandexBrowserSetup = ($YandexUninstallString -Replace("\s*--",",--")).Split(",").Trim()
 	# Uninstall Yandex Browser
-	Start-Process -FilePath $YandexBrowserSetup[0] -ArgumentList "$YandexBrowserSetup[1..2] --force-uninstall" -Wait
+	Start-Process -FilePath $YandexBrowserSetup[0] -ArgumentList "$($YandexBrowserSetup[1..2]) --force-uninstall" -Wait
 
 	# Get the pinned Yandex button uninstall string. In Russian only
 	[string]$YandexUninstallString = Get-Package -Name "Кнопка `"Яндекс`" на панели задач" -ErrorAction Ignore | ForEach-Object -Process {$_.Meta.Attributes["UninstallString"]}

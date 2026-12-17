@@ -152,7 +152,7 @@ foreach ($email in $Array)
 		$Quit = $streamReader.ReadLine()
 		if (-not ($Quit.StartsWith("221")))
 		{
-			Write-Warning -Message $ToResponse
+			Write-Warning -Message $Quit
 			Add-Content -Path $SaveFile -Value "$email. $Quit" -Force
 
 			$streamWriter.WriteLine("QUIT")

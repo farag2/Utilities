@@ -53,6 +53,6 @@ function Set-CloseLidAction
 
 	# Refresh
 	# $CurrentPlan | Invoke-CimMethod -MethodName Activate results in "This method is not implemented in any class"
-	$CurrentPlan.Activate
+	$null = $CurrentPlan.Activate()
 }
 Set-CloseLidAction -Action DoNothing

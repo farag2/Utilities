@@ -7,7 +7,7 @@ $Version = @{
 }
 (Get-CimInstance -ClassName CIM_BIOSElement | Select-Object -Property Manufacturer, $Version | Format-Table | Out-String).Trim()
 
-Write-Verbose -Message Motherboard
+Write-Verbose -Message Motherboard -Verbose
 (Get-CimInstance -ClassName Win32_BaseBoard | Select-Object -Property Manufacturer, Product | Format-Table | Out-String).Trim()
 
 Write-Verbose -Message "Serial number" -Verbose
@@ -84,7 +84,7 @@ if ((Get-CimInstance -ClassName CIM_VideoController | Where-Object -FilterScript
 			Get-CimInstance -ClassName CIM_VideoController | Where-Object -FilterScript {($_.AdapterDACType -notmatch "Internal") -and ($_.AdapterDACType -match "Integrated")} | ForEach-Object -Process {
 				[PSCustomObject] @{
 					Model      = $_.Caption
-					"VRAM, MB" = [math]::round($qwMemorySize/1MB) | select
+					"VRAM, MB" = [math]::round($qwMemorySize/1MB)
 				}
 				continue
 			}

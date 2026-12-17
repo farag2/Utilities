@@ -20,6 +20,6 @@ $PrinterName = @{
 }
 $PrintSize = @{
 	Name       = "Print Size, KB"
-	Expression = {$_.Properties[4].Value}
+	Expression = {[math]::Round($_.Properties[6].Value / 1KB, 2)}
 }
 Get-WinEvent -FilterHashtable $Security | Select-Object -Property TimeCreated, $UserName, $Document, $PrinterName, $PrintSize | Format-Table -AutoSize -Wrap

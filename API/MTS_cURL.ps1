@@ -76,7 +76,7 @@ $Token = Invoke-RestMethod @Parameters
                             "DocumentNumber": "",
                             "DateIssued": "",
                             "Issuer": "",
-                            "IssuerCode": "" // IssuerCode uses "-"
+                            "IssuerCode": ""
                         }
                     ],
                     "IsEntrepreneur": false,

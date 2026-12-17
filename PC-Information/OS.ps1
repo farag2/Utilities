@@ -19,7 +19,7 @@ $UserName = @{
 Write-Verbose -Message "Local Users" -Verbose
 (Get-LocalUser | Out-String).Trim()
 
-Write-Verbose -Message "Group Membership"
+Write-Verbose -Message "Group Membership" -Verbose
 if ((Get-CimInstance -ClassName CIM_ComputerSystem).PartOfDomain -eq $true)
 {
 	Get-ADPrincipalGroupMembership $env:USERNAME | Select-Object -Property Name

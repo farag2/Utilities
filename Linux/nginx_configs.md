@@ -4,8 +4,8 @@
 
 ```
 map $host $redirect_target {
-    sub.domain.com     <URL>
-    sub.domain.com     <URL>
+    sub.domain.com     <URL>;
+    sub.domain.com     <URL>;
 }
 
 server {

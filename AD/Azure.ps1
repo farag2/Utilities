@@ -112,7 +112,7 @@ foreach ($UserID in $UserIDs)
 	{
 		Clear-Variable allDetectedApps -ErrorAction Ignore
 
-		$Uri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$($Device.id)/detectedApps?$top=1000&$skip=0"
+		$Uri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$($Device.id)/detectedApps?`$top=1000&`$skip=0"
 		do
 		{
 			$response = Invoke-MgGraphRequest -Uri $Uri -Method GET
@@ -147,7 +147,7 @@ foreach ($UserID in $UserIDs)
 	{
 		Clear-Variable allDetectedApps -ErrorAction Ignore
 
-		$Uri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$($Device.id)/detectedApps?$top=1000&$skip=0"
+		$Uri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$($Device.id)/detectedApps?`$top=1000&`$skip=0"
 		do
 		{
 			$response = Invoke-MgGraphRequest -Uri $Uri -Method GET
@@ -167,7 +167,7 @@ foreach ($UserID in $UserIDs)
 
 # Get installed apps list for user within Intune Device ID
 $allDetectedApps = @()
-$Uri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/374690b6-f43c-4c67-9068-50d94063d287/detectedApps?$top=1000&$skip=0"
+$Uri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/374690b6-f43c-4c67-9068-50d94063d287/detectedApps?`$top=1000&`$skip=0"
 do
 {
 	$response = Invoke-MgGraphRequest -Uri $Uri -Method GET

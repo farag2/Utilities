@@ -45,7 +45,7 @@ function Show-Menu
 		Write-Host -Object ""
 	}
 
-	$SelectedValueIndex = [Math]::Max([Math]::Min($Default, $Menu.Count), 0)
+	$SelectedValueIndex = [Math]::Max([Math]::Min($Default, $Menu.Count - 1), 0)
 
 	do
 	{
