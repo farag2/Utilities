@@ -1,9 +1,12 @@
 #Requires -RunAsAdministrator
 
+
+
 # Install the "W11 Cursors Dark Free" cursors
 # https://jepricreations.com/products/w11-cursor-concept-free
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
 
 if ($PSVersionTable.PSVersion.Major -eq 5)
 {

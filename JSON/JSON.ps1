@@ -87,6 +87,7 @@ $JHT = ConvertFrom-Json -InputObject $JSON -AsHashtable
 
 $JHT += @{
 	"terminal.integrated.defaultProfile.windows" = "PowerShell"
+
 }
 # Do not write to "$env:APPDATA\Code\User\settings.json" directly: it would replace all your settings
 $JHT | ConvertTo-Json -Depth 32 | Set-Content -Path "D:\settings.json" -Encoding UTF8
