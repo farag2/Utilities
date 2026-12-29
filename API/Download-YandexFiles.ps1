@@ -74,9 +74,10 @@ function Download-YandexFiles
 	{
 		$Start = $Line.IndexOf(" : ") + 3
 
-		if ($Line.Contains(": Copied ("))
+		# Large files are logged as "Multi-thread Copied"
+		if ($Line -match ": (Multi-thread )?Copied \(")
 		{
-			[void]$Copied.Add($Line.Substring($Start, $Line.IndexOf(": Copied (") - $Start))
+			[void]$Copied.Add($Line.Substring($Start, $Line.IndexOf($Matches[0]) - $Start))
 		}
 		elseif ($Line.Contains(" ERROR : ") -and $Line.Contains(": Failed to copy:") -and (-not $Line.Contains(" : Attempt ")))
 		{

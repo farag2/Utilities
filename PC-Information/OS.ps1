@@ -100,6 +100,8 @@ enum DriveType
 {
 	RemovableDrive = 2
 	HardDrive      = 3
+	CDROM          = 5
+	RAMDisk        = 6
 }
 $Type = @{
 	Name       = "Drive Type"
@@ -148,7 +150,7 @@ enum ThreatStatusID
 	QuarantineFailed = 102
 	RemoveFailed     = 103
 	AllowFailed      = 104
-	Abondoned        = 105
+	Abandoned        = 105
 	BlockedFailed    = 107
 }
 (Get-MpThreatDetection | ForEach-Object -Process {

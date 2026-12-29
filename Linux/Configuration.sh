@@ -173,7 +173,7 @@ sudo chmod 600 /etc/netplan/60-extra-ip.yaml
 sudo netplan try
 # Check IP address
 curl --interface <new IP address> https://ifconfig.me
-# Check from you country of origin
+# Check from your country of origin
 Test-NetConnection <new IP address> -Port 443
 Test-NetConnection <new IP address> -Port <SSH port>
 # Open outbound records and edit "direct"

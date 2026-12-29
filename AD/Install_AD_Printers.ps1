@@ -1,3 +1,7 @@
+$Username = [Security.Principal.WindowsIdentity]::GetCurrent().Name -split "\\" | Select-Object -Index 1
+
+$OU = ((Get-ADUser -Identity $Username).DistinguishedName.Split(",") | Select-Object -Index 1).Split("=") | Select-Object -Index 1
+
 $Printers = @{
 	Accounting     = @("Printer1")
 	Contractor     = @("Printer2")

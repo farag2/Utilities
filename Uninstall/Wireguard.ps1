@@ -1,13 +1,9 @@
 # https://git.zx2c4.com/wireguard-windows/about/docs/enterprise.md
 Get-Process -Name wireguard -ErrorAction Ignore | Stop-Process -Force
 
-# Driver Removal
-& "$PSScriptRoot\wireguard.exe" /removedriver
-
 if (Get-Service -Name WireGuardTunnel* -ErrorAction Ignore)
 {
-	$conf = (Get-Service -Name WireGuardTunnel* -ErrorAction Ignore).Name.Split("$") | Select-Object -Index 1
-	if ($conf)
+	foreach ($conf in (Get-Service -Name WireGuardTunnel* -ErrorAction Ignore | ForEach-Object -Process {$_.Name.Split("$")[1]}))
 	{
 		# Uninstall Tunnel service
 		Write-Verbose -Message $conf -Verbose
@@ -17,6 +13,9 @@ if (Get-Service -Name WireGuardTunnel* -ErrorAction Ignore)
 	# Uninstall services
 	Start-Process -FilePath "$PSScriptRoot\wireguard.exe" -ArgumentList "/uninstallmanagerservice" -Wait
 }
+
+# Driver Removal. Works only if no tunnel uses the driver
+Start-Process -FilePath "$PSScriptRoot\wireguard.exe" -ArgumentList "/removedriver" -Wait
 
 if (Test-Path -Path "$env:ProgramFiles\WireGuard")
 {

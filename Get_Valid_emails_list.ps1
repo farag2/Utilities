@@ -147,13 +147,13 @@ foreach ($email in $Array)
 			# Write-Verbose -Message $FromResponse -Verbose
 		}
 
-		# Write-Verbose -Message QUIT -Verbose
-		$streamWriter.WriteLine("QUIT")
-		$Quit = $streamReader.ReadLine()
-		if (-not ($Quit.StartsWith("221")))
+		# Check whether the mailbox exists. Some servers accept any address
+		$streamWriter.WriteLine("RCPT TO:<$email>")
+		$RcptResponse = $streamReader.ReadLine()
+		if (-not ($RcptResponse.StartsWith("25")))
 		{
-			Write-Warning -Message $Quit
-			Add-Content -Path $SaveFile -Value "$email. $Quit" -Force
+			Write-Warning -Message $RcptResponse
+			Add-Content -Path $SaveFile -Value "$email. $RcptResponse" -Force
 
 			$streamWriter.WriteLine("QUIT")
 			$stream.Close()
@@ -162,12 +162,17 @@ foreach ($email in $Array)
 		}
 		else
 		{
-			$streamReader.ReadLine()
-
+			# Write-Verbose -Message $RcptResponse -Verbose
 		}
 
 		# Write-Verbose -Message QUIT -Verbose
 		$streamWriter.WriteLine("QUIT")
+		$Quit = $streamReader.ReadLine()
+		if (-not ($Quit.StartsWith("221")))
+		{
+			Write-Warning -Message $Quit
+			Add-Content -Path $SaveFile -Value "$email. $Quit" -Force
+		}
 
 		$stream.Close()
 	}

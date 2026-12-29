@@ -12,6 +12,12 @@ Write-Verbose -Message "Searching Driver Updates..." -Verbose
 $SearchResult = $Searcher.Search("IsInstalled=0 and Type='Driver' and IsHidden=0")
 $Updates      = $SearchResult.Updates
 
+if ($Updates.Count -eq 0)
+{
+	Write-Verbose -Message "No updates available" -Verbose
+	exit
+}
+
 #Show available Drivers
 $Updates | Select-Object -Property Title, DriverModel, DriverVerDate, Driverclass, DriverManufacturer
 

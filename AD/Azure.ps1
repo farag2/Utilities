@@ -1,6 +1,6 @@
 # https://www.powershellgallery.com/packages/Microsoft.Graph
 Install-Module -Name Microsoft.Graph -Force
-Connect-MgGraph -Scopes "User.Read.All"
+Connect-MgGraph -Scopes "User.Read.All", "Device.Read.All", "DeviceManagementManagedDevices.Read.All"
 
 # Get iPad properties
 $UserIDs = Get-ADUser -SearchBase "OU=RU,OU=Corp,DC=fr,DC=COMPANY,DC=lcl" -Filter * -Properties * | Where-Object {($_.employeeType -ne "SERVICE") -and $_.Enabled}

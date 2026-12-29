@@ -1,9 +1,9 @@
 <#
 	.SYNOPSIS
-	Download videos from YoutTube via yt-dlp
+	Download videos from YouTube via yt-dlp
 
 	.EXAMPLE
-	youtube-dl -URLs @()
+	yt-dlp -URLs @()
 
 	.NOTES
 	Invoke "D:\yt-dlp.exe" --list-formats URL
@@ -30,14 +30,14 @@ function yt-dlp
 
 	[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 	
-	if ($Host.Version.Major -eq 5)
+	if ($PSVersionTable.PSVersion.Major -eq 5)
 	{
 		# Progress bar can significantly impact cmdlet performance
 		# https://github.com/PowerShell/PowerShell/issues/2138
 		$Script:ProgressPreference = "SilentlyContinue"
 	}
 
-	# Get the latest yt-dl URL
+	# Get the latest yt-dlp URL
 	# https://github.com/yt-dlp/yt-dlp
 	$Parameters = @{
 		Uri              = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
@@ -80,12 +80,10 @@ function yt-dlp
 		Invoke-WebRequest @Parameters
 
 		# Expand ffmpeg.exe from the ZIP archive
-		Add-Type -Assembly System.IO.Compression.FileSystem
-
-		$ZIP = [IO.Compression.ZipFile]::OpenRead("$DownloadsFolder\FFmpeg.zip")
-		$Entries = $ZIP.Entries | Where-Object -FilterScript {$_.FullName -like "ffmpeg*/bin/ffmpeg.exe"}
-		$Entries | ForEach-Object -Process {[IO.Compression.ZipFileExtensions]::ExtractToFile($_, "$DownloadsFolder\ffmpeg.exe", $true)}
-		$ZIP.Dispose()
+		# tar.exe cannot open an archive if its path contains characters outside the system code page (e.g. a Cyrillic username), so we use relative paths
+		Push-Location -Path $DownloadsFolder
+		& "$env:SystemRoot\System32\tar.exe" -xf FFmpeg.zip --strip-components=2 "ffmpeg*/bin/ffmpeg.exe"
+		Pop-Location
 
 		Remove-Item -Path "$DownloadsFolder\FFmpeg.zip" -Force
 	}
@@ -110,12 +108,9 @@ function yt-dlp
 		}
 		Invoke-WebRequest @Parameters
 
-		$Parameters = @{
-			Path            = "$DownloadsFolder\deno.zip"
-			DestinationPath = "$DownloadsFolder"
-			Force           = $true
-		}
-		Expand-Archive @Parameters
+		Push-Location -Path $DownloadsFolder
+		& "$env:SystemRoot\System32\tar.exe" -xf deno.zip
+		Pop-Location
 
 		Remove-Item -Path "$DownloadsFolder\deno.zip" -Force
 	}

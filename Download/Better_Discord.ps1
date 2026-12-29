@@ -1,6 +1,6 @@
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-if ($Host.Version.Major -eq 5)
+if ($PSVersionTable.PSVersion.Major -eq 5)
 {
 	# Progress bar can significantly impact cmdlet performance
 	# https://github.com/PowerShell/PowerShell/issues/2138
@@ -23,7 +23,7 @@ try
 	}
 	Invoke-Webrequest @Parameters
 }
-catch [System.Net.WebException]
+catch
 {
 	Write-Information -MessageData "" -InformationAction Continue
 	Write-Verbose -Message "Connection could not be established with https://github.com" -Verbose
@@ -53,7 +53,7 @@ try
 	}
 	Invoke-RestMethod @Parameters
 }
-catch [System.Net.WebException]
+catch
 {
 	Write-Information -MessageData "" -InformationAction Continue
 	Write-Verbose -Message "Connection could not be established with https://github.com" -Verbose
@@ -77,7 +77,7 @@ try
 	}
 	Invoke-Webrequest @Parameters
 }
-catch [System.Net.WebException]
+catch
 {
 	Write-Information -MessageData "" -InformationAction Continue
 	Write-Verbose -Message "Connection could not be established with https://github.com" -Verbose

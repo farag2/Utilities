@@ -16,7 +16,7 @@ $Principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Service
 $Settings = New-ScheduledTaskSettingsSet -Compatibility Win8
 $Trigger = Get-CimClass -ClassName MSFT_TaskEventTrigger -Namespace root/Microsoft/Windows/TaskScheduler | New-CimInstance -ClientOnly
 $Trigger.Enabled = $true
-$Trigger.Subscription = '<QueryList><Query Id="0" Path="Microsoft-Windows-Security-Auditing"><Select Path="Microsoft-Windows-Security-Auditing">*[System[EventID=4634]]</Select></Query></QueryList>'
+$Trigger.Subscription = '<QueryList><Query Id="0" Path="Security"><Select Path="Security">*[System[Provider[@Name=''Microsoft-Windows-Security-Auditing''] and EventID=4634]]</Select></Query></QueryList>'
 $Parameters = @{
 	TaskName    = "Name"
 	Description = "Description"

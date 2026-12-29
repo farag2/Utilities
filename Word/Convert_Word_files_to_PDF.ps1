@@ -1,4 +1,4 @@
-# Convert Word files to PDF. If a corrputed file is found it will be written to variable
+# Convert Word files to PDF. If a corrupted file is found it will be written to variable
 
 # Remove all records about corrupted files
 Remove-ItemProperty -Path HKCU:\Software\Microsoft\Office\16.0\Word\Resiliency\DisabledItems -Name * -ErrorAction Ignore
@@ -28,6 +28,14 @@ Get-ChildItem -Path "D:\folder" -Include *.docx, *.doc -Recurse -File | ForEach-
 		if ([System.Text.Encoding]::Unicode.GetString((Get-ItemPropertyValue -Path HKCU:\Software\Microsoft\Office\16.0\Word\Resiliency\DisabledItems -Name $Item)) -match [regex]::Escape($_.FullName))
 		{
 			$CorruptedFiles += "`n$($_.FullName)"
+
+			# Do not convert a corrupted file
+			if ($Document)
+			{
+				$Document.Close($false)
+			}
+
+			return
 		}
 	}
 

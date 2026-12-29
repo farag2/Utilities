@@ -187,7 +187,7 @@ if (Test-Path -Path "$env:ProgramFiles\Notepad++")
 
 	New-ItemProperty -Path "HKCU:\SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" -Name "C:\Program Files\Notepad++\notepad++.exe.FriendlyAppName" -PropertyType String -Value "Notepad++" -Force
 
-	cmd.exe --% /c ftype txtfile=%ProgramFiles%\Notepad++\notepad++.exe "%1"
+	cmd.exe --% /c ftype txtfile="%ProgramFiles%\Notepad++\notepad++.exe" "%1"
 	cmd.exe --% /c assoc .cfg=txtfile
 	cmd.exe --% /c assoc .ini=txtfile
 	cmd.exe --% /c assoc .log=txtfile
@@ -253,7 +253,7 @@ if (Test-Path -Path "$env:ProgramFiles\paint.net")
 		{
 			New-Item -Path Registry::HKEY_CLASSES_ROOT\*\shell\Paint.NET\command -Force
 		}
-		New-ItemProperty -LiteralPath Registry::HKEY_CLASSES_ROOT\*\shell\Paint.NET\command -Name "(Default)" -PropertyType String -Value "$Value `"%1`"" -Force
+		New-ItemProperty -LiteralPath Registry::HKEY_CLASSES_ROOT\*\shell\Paint.NET\command -Name "(Default)" -PropertyType String -Value "`"$Value`" `"%1`"" -Force
 	}
 }
 
@@ -268,7 +268,7 @@ if (Test-Path -Path "$env:ProgramFiles\qBittorrent")
 	}
 	Remove-Item -Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\qBittorrent" -Recurse -Force -ErrorAction Ignore
 
-	# https://github.com/farag2/Utilities/blob/master/qBittorrent/qBittorrent.ini
+	# https://github.com/farag2/Utilities/blob/master/Apps/qBittorrent/qBittorrent.ini
 	$Parameters = @{
 		Uri             = "https://raw.githubusercontent.com/farag2/Utilities/master/Apps/qBittorrent/qBittorrent.ini"
 		OutFile         = "$env:APPDATA\qBittorrent\qBittorrent.ini"
@@ -292,8 +292,8 @@ if (Test-Path -Path "$env:ProgramFiles\qBittorrent")
 	(Get-Content -Path "$env:APPDATA\qBittorrent\qBittorrent.ini" -Encoding UTF8) -replace "General\\CustomUIThemePath=", "General\CustomUIThemePath=$qbtheme" | Set-Content -Path "$env:APPDATA\qBittorrent\qBittorrent.ini" -Encoding UTF8 -Force
 
 	# Add to the Windows Defender Firewall exclusion list
-	New-NetFirewallRule -DisplayName "qBittorent" -Direction Inbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
-	New-NetFirewallRule -DisplayName "qBittorent" -Direction Outbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
+	New-NetFirewallRule -DisplayName "qBittorrent" -Direction Inbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
+	New-NetFirewallRule -DisplayName "qBittorrent" -Direction Outbound -Program "$env:ProgramFiles\qBittorrent\qbittorrent.exe" -Action Allow
 }
 
 # Steam

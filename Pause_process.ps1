@@ -34,13 +34,13 @@ public static extern int DebugActiveProcessStop(int PID);
 	}
 
 	$ProcHandle = (Get-Process -Id $ID).Handle
-	$DebuggerPresent = [IntPtr]::Zero
+	$DebuggerPresent = $false
 	$CallResult = [WinAPI.Kernel]::CheckRemoteDebuggerPresent($ProcHandle,[ref]$DebuggerPresent)
 
 	$PauseResult = [WinAPI.Kernel]::DebugActiveProcess($ID)
 }
 Pause-Process -ID (Get-Process -Name notepad).Id
-# Get-Process -Name notepad | UnPause-Process
+# Get-Process -Name notepad | Pause-Process
 
 function UnPause-Process
 {
@@ -57,5 +57,5 @@ function UnPause-Process
 
 	$UnPauseResult = [WinAPI.Kernel]::DebugActiveProcessStop($ID)
 }
-UnPause-Process -ID (Get-Process -Name notepad).Id
-# Get-Process -Name notepad | Pause-Process
+# UnPause-Process -ID (Get-Process -Name notepad).Id
+# Get-Process -Name notepad | UnPause-Process

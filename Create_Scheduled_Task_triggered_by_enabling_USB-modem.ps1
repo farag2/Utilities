@@ -18,7 +18,7 @@
 # auditpol /set /subcategory:"{0CCE9248-69AE-11D9-BED3-505054503030}","{0CCE9245-69AE-11D9-BED3-505054503030}","{0CCE9223-69AE-11D9-BED3-505054503030}" /success:enable /failure:enable
 
 <#
-(Get-EventLog –LogName Security -InstanceId 6416 -Newest 1).Message
+(Get-WinEvent -FilterHashtable @{LogName = "Security"; Id = 6416} -MaxEvents 1).Message
 
 Get-WinEvent -FilterHashTable @{
 	LogName   = "Microsoft-Windows-NetworkProfile/Operational"

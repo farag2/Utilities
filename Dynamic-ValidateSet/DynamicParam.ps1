@@ -23,7 +23,7 @@ DynamicParam
 	# Создать и установить ValidateSet
 	$arrSet = & {
 		Remove-Module -Name Sophia -Force -ErrorAction Ignore
-		Import-Module -Name $PSScriptRoot\Sophia.psd1 -PassThru -Force
+		Import-Module -Name $PSScriptRoot\Sophia.psd1 -Force
 
 		Import-LocalizedData -BindingVariable Global:Localization -FileName Sophia
 

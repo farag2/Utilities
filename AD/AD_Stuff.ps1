@@ -1,4 +1,4 @@
-# Get user's groups
+﻿# Get user's groups
 (Get-ADUser -Identity panteav -Properties MemberOf).MemberOf
 
 # Copy groups from another user
@@ -96,8 +96,8 @@ Get-DistributionGroupMember -Identity RU_Logistics_PFDC | ForEach-Object -Proces
 	Add-DistributionGroupMember -Identity RU_SupplyChain -Member $_.WindowsLiveID -BypassSecurityGroupManagerCheck
 }
 
-# Check when user's passwor expires
-Get-ADUser -Identity userID –Properties DisplayName, msDS-UserPasswordExpiryTimeComputed | Select-Object -Property Displayname, @{
+# Check when user's password expires
+Get-ADUser -Identity userID -Properties DisplayName, msDS-UserPasswordExpiryTimeComputed | Select-Object -Property Displayname, @{
 	Name       = "Expiration date"
 	Expression = {[datetime]::FromFileTime($_."msDS-UserPasswordExpiryTimeComputed")}
 }
@@ -105,7 +105,7 @@ Get-ADUser -Identity userID –Properties DisplayName, msDS-UserPasswordExpiryTi
 # Open C drive on a remote PC
 \\$env:COMPUTERNAME\c$
 
-# Asign every PC in the OU to the group
+# Assign every PC in the OU to the group
 Get-ADComputer -SearchBase "OU=Laptop, OU=MOS, OU=RU, OU=EMEA, OU=CMP, OU=CORP, DC=eur, DC=COMPANY, DC=com" -Filter * -Properties MemberOf | Where-Object -FilterScript {[string]$_.MemberOf -notmatch "E_EMEA_SCCM_RU_CTX_4_9"} | ForEach-Object -Process {
 	Add-ADGroupMember -Members (Get-ADComputer -Identity $_.Name) -Identity E_EMEA_SCCM_RU_CTX_4_9
 }
@@ -128,18 +128,18 @@ Get-ADGroupMember -Identity N_HVC_FS_AmerQual -Server na.COMPANY.com | ForEach-O
 	# EUR domain
 	try
 	{
-		$All += (Get-ADUser -Identity $_.SamAccountName -Server eur.COMPANY.com | Where-Object -FilterScript {$_.DistinguishedName -like "*DC=eur*"}).UserPrincipalName
+		$All += Get-ADUser -Identity $_.SamAccountName -Server eur.COMPANY.com | Where-Object -FilterScript {$_.DistinguishedName -like "*DC=eur*"} | Select-Object -ExpandProperty UserPrincipalName
 	}
 	catch {}
 
 	# NA domain
 	try
 	{
-		$All += (Get-ADUser -Identity $_.SamAccountName -Server na.COMPANY.com | Where-Object -FilterScript {$_.DistinguishedName -like "*DC=na*"}).UserPrincipalName
+		$All += Get-ADUser -Identity $_.SamAccountName -Server na.COMPANY.com | Where-Object -FilterScript {$_.DistinguishedName -like "*DC=na*"} | Select-Object -ExpandProperty UserPrincipalName
 	}
 	catch {}
 }
-return $All.Count
+$All.Count
 
 # Find group by description
 Get-ADGroup -SearchBase "OU=Groups,OU=MOS,OU=RU,OU=Corp,DC=fr,DC=COMPANY,DC=lcl" -Filter * -Properties * | Where-Object -FilterScript {$_.Description -match "Отделы\\Финансы\\Договоры"} | ForEach-Object -Process {
@@ -200,10 +200,13 @@ try
 }
 catch
 {
-	$_.FullName
+	$_.Exception.Message
 }
 #
 Get-ChildItem -Path D:\Folder -Recurse -Force | ForEach-Object -Process {
+	# $_ is an error record inside of the catch block
+	$Item = $_
+
 	try
 	{
 		if ($_.DirectoryName.Length -gt 246)
@@ -227,7 +230,7 @@ Get-ChildItem -Path D:\Folder -Recurse -Force | ForEach-Object -Process {
 	}
 	catch # [System.Management.Automation.RuntimeException]
 	{
-		Write-Host -Object $_.FullName -ForegroundColor Yellow
+		Write-Host -Object $Item.FullName -ForegroundColor Yellow
 	}
 }
 

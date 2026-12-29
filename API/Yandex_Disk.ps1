@@ -161,12 +161,21 @@ function Rename-YandexDiskFiles
 			Authorization = "OAuth $Token"
 			Accept        = "application/json"
 		}
-		$Parameters = @{
-			Uri     = "https://cloud-api.yandex.net/v1/disk/resources?path=$EncodePath&sort=name"
-			Headers = $Headers
-			Method  = "Get"
+		# API returns only 20 items by default, so we get the whole list page by page
+		$Items = @()
+		do
+		{
+			$Parameters = @{
+				Uri             = "https://cloud-api.yandex.net/v1/disk/resources?path=$EncodePath&sort=name&limit=1000&offset=$($Items.Count)"
+				Headers         = $Headers
+				Method          = "Get"
+				UseBasicParsing = $true
+			}
+			$Response = Invoke-RestMethod @Parameters
+			$Page     = @($Response._embedded.items)
+			$Items   += $Page
 		}
-		$ListContentResponse = Invoke-RestMethod @Parameters
+		while (($Page.Count -gt 0) -and ($Items.Count -lt $Response._embedded.total))
 	}
 	catch
 	{
@@ -182,67 +191,71 @@ function Rename-YandexDiskFiles
 	Write-Host -Object "Continue?" -ForegroundColor Red
 
 	$Choice = Show-Menu -Menu @("Yes", "No") -Default 1
-	switch ($Choice)
+	# "No" or Escape. Show-Menu returns nothing if Escape was pressed
+	if ($Choice -ne "Yes")
 	{
-		"Yes"
-		{
-			continue
-		}
-		"No"
-		{
-			exit
-		}
+		exit
 	}
 
 	$i = 1
 
 	# List files in folder
-	$Files = $ListContentResponse._embedded.items | Where-Object -FilterScript {$_.type -eq "file"}
+	$Files = @($Items | Where-Object -FilterScript {$_.type -eq "file"})
+	# Names already in use. Renaming must never overwrite an existing file
+	$UsedNames = @($Files.name)
+	$Pattern   = "^$([regex]::Escape($PartNumber))_\d+$"
 	foreach ($File in $Files)
 	{
 		$OriginalName = $File.name
 		# Get file extension. We can use a .NET class only as Get-Item cmdlet meant to be used in NTFS file system
 		$FileExtension = [System.IO.Path]::GetExtension($OriginalName)
-		# pattern_1.extension, pattern_2.extension
-		$NewName = "$($PartNumber)_$i$($FileExtension)"
+
+		# File is renamed already
+		if ([System.IO.Path]::GetFileNameWithoutExtension($OriginalName) -match $Pattern)
+		{
+			Write-Host -Object "$OriginalName is already renamed" -ForegroundColor Red
+			continue
+		}
+
+		# pattern_1.extension, pattern_2.extension. Skip numbers that are taken
+		do
+		{
+			$NewName = "$($PartNumber)_$i$($FileExtension)"
+			$i++
+		}
+		while ($UsedNames -contains $NewName)
 
 		# Encode folder path
 		$OldFullName = [System.Uri]::EscapeDataString("$Path/$OriginalName")
 		$NewFullName = [System.Uri]::EscapeDataString("$Path/$NewName")
 
-		if ($OldFullName -ne $NewFullName)
-		{
-			# Rename files
-			$Parameters = @{
-				Uri     = "https://cloud-api.yandex.net/v1/disk/resources/move?from=$OldFullName&path=$NewFullName&overwrite=true"
-				Headers = $Headers
-				Method  = "Post"
-			}
-			Invoke-RestMethod @Parameters | Out-Null
-
-			Write-Host -Object "$OriginalName ➔ $NewName" -ForegroundColor Green
+		# Rename files
+		$Parameters = @{
+			Uri             = "https://cloud-api.yandex.net/v1/disk/resources/move?from=$OldFullName&path=$NewFullName&overwrite=false"
+			Headers         = $Headers
+			Method          = "Post"
+			UseBasicParsing = $true
 		}
-		else
-		{
-			Write-Host -Object "$OriginalName is already equal to $NewName" -ForegroundColor Red
-		}
+		$null = Invoke-RestMethod @Parameters
 
-		$i++
+		Write-Host -Object "$OriginalName ➔ $NewName" -ForegroundColor Green
 	}
 
 	# Create public link to a specified folder
 	# We use $Headers from the previous step
 	$Parameters = @{
-		Uri     = "https://cloud-api.yandex.net/v1/disk/resources/publish?path=$EncodePath"
-		Headers = $Headers
-		Method  = "Put"
+		Uri             = "https://cloud-api.yandex.net/v1/disk/resources/publish?path=$EncodePath"
+		Headers         = $Headers
+		Method          = "Put"
+		UseBasicParsing = $true
 	}
 	$PublicLinkResponse = Invoke-RestMethod @Parameters
 
 	# We use $Headers from the previous step
 	$Parameters = @{
-		Uri     = $PublicLinkResponse.href
-		Headers = $Headers
+		Uri             = $PublicLinkResponse.href
+		Headers         = $Headers
+		UseBasicParsing = $true
 	}
 	# The end URL
 	$URL = (Invoke-RestMethod @Parameters).public_url
@@ -252,9 +265,10 @@ function Rename-YandexDiskFiles
 	# List folder files after renaming to get the first file name
 	# We use $Headers from the previous step
 	$Parameters = @{
-		Uri     = "https://cloud-api.yandex.net/v1/disk/resources?path=$EncodePath&sort=name"
-		Headers = $Headers
-		Method  = "Get"
+		Uri             = "https://cloud-api.yandex.net/v1/disk/resources?path=$EncodePath&sort=name"
+		Headers         = $Headers
+		Method          = "Get"
+		UseBasicParsing = $true
 	}
 	$ListContentResponseAfterRenaming = Invoke-RestMethod @Parameters
 

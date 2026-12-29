@@ -31,5 +31,6 @@ try
 catch
 {
 	# If files are in use remove them at the next boot
-	Get-ChildItem -Path D:\Folder -Recurse -Force -ErrorAction Ignore | ForEach-Object -Process {[WinAPI.DeleteFiles]::MarkFileDelete($_.FullName)}
+	# Only empty folders can be deleted, so the deepest items go first
+	Get-ChildItem -Path D:\Folder -Recurse -Force -ErrorAction Ignore | Sort-Object -Property {$_.FullName.Length} -Descending | ForEach-Object -Process {[WinAPI.DeleteFiles]::MarkFileDelete($_.FullName)}
 }

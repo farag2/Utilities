@@ -10,7 +10,8 @@ $Worksheets.PageSetup.FitToPagesTall = 1
 # $xl.ActivePrinter = "Printer name"
 # Print
 $Workbooks.PrintOut()
-$Excel.Workbooks.Close()
+# Do not save changes, otherwise hidden Excel waits for an answer
+$Workbooks.Close($false)
 $Excel.Quit()
 
 # Garbage collection

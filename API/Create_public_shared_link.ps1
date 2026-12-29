@@ -9,6 +9,7 @@
 # cloud_api:disk.write
 # yadisk:disk
 
+$Token = ""
 $encodedPath = [System.Uri]::EscapeDataString("disk:/test/1.txt")
 
 $Headers = @{
@@ -16,15 +17,17 @@ $Headers = @{
 	Accept        = "application/json"
 }
 $Parameters = @{
-	Uri     = "https://cloud-api.yandex.net/v1/disk/resources/publish?path=$encodedPath"
-	Headers = $Headers
-	Method  = "Put"
+	Uri             = "https://cloud-api.yandex.net/v1/disk/resources/publish?path=$encodedPath"
+	Headers         = $Headers
+	Method          = "Put"
+	UseBasicParsing = $true
 }
 $publishResponse = Invoke-RestMethod @Parameters
 
 $Parameters = @{
-	Uri     = $publishResponse.href
-	Headers = $Headers
+	Uri             = $publishResponse.href
+	Headers         = $Headers
+	UseBasicParsing = $true
 }
 $resourceInfo = Invoke-RestMethod @Parameters
 $resourceInfo.public_url

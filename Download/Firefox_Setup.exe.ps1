@@ -2,7 +2,7 @@
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-if ($Host.Version.Major -eq 5)
+if ($PSVersionTable.PSVersion.Major -eq 5)
 {
 	# Progress bar can significantly impact cmdlet performance
 	# https://github.com/PowerShell/PowerShell/issues/2138
@@ -14,10 +14,10 @@ $Languages = @(
 	"en-US", "en-GB", "en-CA", "es-ES",
 	"es-AR", "es-CL", "es-MX", "sv-SE",
 	"pt-BR", "pt-PT", "de", "fr", "it",
-	"ja", "nl", "zh-TW", "ach",
+	"ja", "nl", "zh-CN", "zh-TW", "ach",
 	"af", "sq", "ar", "an",
 	"hy-AM", "ast", "az", "eu",
-	"be", "bs", "br", "bg",
+	"be", "bn", "bs", "br", "bg",
 	"my", "ca", "hr", "cs",
 	"da", "eo", "et", "fi",
 	"fy-NL", "ff", "gd", "gl",
@@ -42,6 +42,11 @@ if ((Get-WinSystemLocale).Name -in $Languages)
 else
 {
 	$Language = (Get-WinSystemLocale).Parent.Name
+}
+# There is no build for the parent language, e.g. "en" for "en-AU"
+if ($Language -notin $Languages)
+{
+	$Language = "en-US"
 }
 
 $Parameters = @{

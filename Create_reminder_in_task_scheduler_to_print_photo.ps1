@@ -27,7 +27,7 @@ New-ItemProperty -Path Registry::HKEY_CLASSES_ROOT\PrintPhoto -Name "URL Protoco
 New-ItemProperty -Path Registry::HKEY_CLASSES_ROOT\PrintPhoto -Name EditFlags -PropertyType DWord -Value 2162688 -Force
 
 # Start the "Print a Photo" task if the "Run" button clicked
-New-ItemProperty -Path Registry::HKEY_CLASSES_ROOT\PrintPhoto\shell\open\command -Name "(default)" -PropertyType String -Value 'powershell.exe -Command "& {rundll32 C:\WINDOWS\system32\shimgvw.dll,ImageView_PrintTo C:\file.JPG ''Printer Name''}"' -Force
+New-ItemProperty -Path Registry::HKEY_CLASSES_ROOT\PrintPhoto\shell\open\command -Name "(default)" -PropertyType String -Value 'rundll32.exe C:\WINDOWS\system32\shimgvw.dll,ImageView_PrintTo /pt "C:\file.JPG" "Printer Name"' -Force
 
 $ToastNotification = @"
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null

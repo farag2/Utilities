@@ -7,7 +7,7 @@ $Printers = @{
 	Finance        = @("printer1")
 	Legal          = @("printer2", "printer3")
 }
-$InstallingPrinters = @(Get-Printer -ComputerName ukhadps003 -Name $Printers[$OU] | Where-Object -FilterScript {$_.DeviceType -eq "Print"})
+$InstallingPrinters = @(Get-Printer -ComputerName "<printserver>" -Name $Printers[$OU] | Where-Object -FilterScript {$_.DeviceType -eq "Print"})
 
 foreach ($InstallingPrinter in $InstallingPrinters.Name)
 {

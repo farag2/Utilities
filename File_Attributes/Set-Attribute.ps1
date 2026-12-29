@@ -14,7 +14,7 @@
 	Set the Hidden attribute
 
 	.Example
-	.Set-attribute -Path "C:\logs\monday.csv" -ReadOnly -Hidden
+	Set-attribute -Path "C:\logs\monday.csv" -ReadOnly -Hidden
 
 	.LINK
 	https://ss64.com/ps/syntax-attrib.html

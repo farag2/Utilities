@@ -52,7 +52,8 @@ function ExtractZIPFolder
 		# $ExcludedFolders may be empty or contain several folders
 		$IsExcludedFolder = [bool]($ExcludedFolders | Where-Object -FilterScript {$_ -and ($Entry.FullName -match [regex]::Escape($_))})
 
-		($Entry.FullName -like "$($Folder)/*.*") -and ($ExcludedFiles -notcontains $Entry.Name) -and (-not $IsExcludedFolder)
+		# Name is empty for folders
+		$Entry.Name -and ($Entry.FullName -like "$($Folder)/*") -and ($ExcludedFiles -notcontains $Entry.Name) -and (-not $IsExcludedFolder)
 	} | ForEach-Object -Process {
 		$File   = Join-Path -Path $Destination -ChildPath $_.FullName
 		$Parent = Split-Path -Path $File -Parent

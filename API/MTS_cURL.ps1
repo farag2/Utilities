@@ -3,7 +3,7 @@
 # Add personal data
 # https://support.mts.ru/mts_biznes_api/personalnie-dannie-polzovatelya-nomera/kak-vnesti-personalnie-dannie-polzovatelya-nomera-s-pomoschyu-mts-biznes-api
 
-# Get you secrets on https://lk-b2b.mts.ru/mts_business_web/mobile-api
+# Get your secrets on https://lk-b2b.mts.ru/mts_business_web/mobile-api
 $consumerKey    = ''
 $consumerSecret = ''
 

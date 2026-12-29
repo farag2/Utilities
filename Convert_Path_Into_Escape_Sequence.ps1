@@ -48,14 +48,15 @@ function ConvertPathIntoEscapeSequence
 		$String
 	}
 
-	# Skip the drive letter
-	$Path.Split("\") | Select-Object -Skip 1 | ForEach-Object -Process {
-		if ($_ -notmatch "^[\a-zA-Z0-9\s]+$")
+	# Convert only folders and files that contain non-ASCII characters
+	([System.Environment]::ExpandEnvironmentVariables($Path).Split("\") | ForEach-Object -Process {
+		if ($_ -match "[^\x20-\x7E]")
 		{
-			# Convert into an escape sequence
-			$Path = [System.Environment]::ExpandEnvironmentVariables($Path) -replace [regex]::Escape($_), (Get-EscapeSequence -InputObject $_)
+			Get-EscapeSequence -InputObject $_
 		}
-	}
-
-	$Path
+		else
+		{
+			$_
+		}
+	}) -join "\"
 }

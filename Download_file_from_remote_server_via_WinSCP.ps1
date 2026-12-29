@@ -30,8 +30,8 @@ foreach ($file in $Directory.Files)
 		# Copy file to folder without deleting the original
 		$TransferResult = $Session.GetFiles(
 			$_.FullName,
-			# Where copy files to
-			"D:\Download",
+			# Where copy files to. Without the trailing slash WinSCP treats it as a file name
+			"D:\Download\",
 			# Do not delete original files
 			$false,
 			$TransferOptions
